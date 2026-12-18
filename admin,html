@@ -1,3 +1,0 @@
-const VK="sb_publishable_9nntTnnWzOX-u5HRdkmZZw_tFiB5RQL";
-const VH={apikey:VK,Authorization:"Bearer "+VK,"Content-Type":"application/json",Prefer:"return=minimal"};
-fetch("https://supabase.co",{method:"POST",headers:VH,body:"{}"}).catch(()=>{});
