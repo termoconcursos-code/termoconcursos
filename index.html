@@ -194,7 +194,7 @@ function draw(){
  $("map").innerHTML=h}
 $("map").onclick=e=>{const g=e.target.closest("[data-id]");if(g&&g.dataset.id!=sel)pick(g.dataset.id);else if(sel)clearSel()};
 function labs(){$("tube").innerHTML=[5,4,3,2,1].map(l=>{const t=POS[l-1]-8.5,b=Math.min(POS[l-1]+8.5,83);return `<div class="bd" data-l="${l}" style="top:${t}%;height:${b-t}%;background:${LV[l].c}"></div>`}).join("")+'<div class="bulbf" id="bulb"></div>';$("labs").innerHTML=[5,4,3,2,1].map(l=>`<div class="lb" data-l="${l}" style="top:${POS[l-1]}%"><i style="background:${LV[l].c}"></i>${LV[l].n}</div>`).join("")+'<div id="mk"></div>'}
-function mark(){const l=sel?lvl(sel,area):-1;document.querySelectorAll(".lb").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));document.querySelectorAll(".bd").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));const th=document.querySelector(".th");th.classList.toggle("has",!!sel);$("tube").classList.toggle("has",!!sel);$("bulb").classList.toggle("on",l==5);const hl=$("hl");if(l>0){const t=POS[l-1]-8.5,b=Math.min(POS[l-1]+8.5,83);hl.style.top=t+"%";hl.style.height=(b-t)+"%";th.style.setProperty("--g",LV[l].c)}th.classList.toggle("has",l>0);const m=$("mk");if(l>0){m.style.display="block";m.style.top=POS[l-1]+"%"}else m.style.display="none";$("cap").textContent="Concursos "+TIPO[area]+" · "+(sel?S.find(s=>s.id==sel).name:"visão do Brasil")}
+function mark(){const on=!!(sel||fed),l=on?lvl(sel,area):-1;document.querySelectorAll(".lb").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));document.querySelectorAll(".bd").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));const th=document.querySelector(".th");th.classList.toggle("has",on);$("tube").classList.toggle("has",on);$("bulb").classList.toggle("on",l==5);const hl=$("hl");if(l>0){const t=POS[l-1]-8.5,b=Math.min(POS[l-1]+8.5,83);hl.style.top=t+"%";hl.style.height=(b-t)+"%";th.style.setProperty("--g",LV[l].c)}th.classList.toggle("has",l>0);const m=$("mk");if(l>0){m.style.display="block";m.style.top=POS[l-1]+"%"}else m.style.display="none";$("cap").textContent="Concursos "+TIPO[area]+" · "+(sel?S.find(s=>s.id==sel).name:fed?"âmbito federal":"visão do Brasil")}
 function pick(id){if(fed)setFed(false);sel=id;draw();det();mark();$("q").value=S.find(s=>s.id==id).name;$("sug").style.display="none"}
 function clearSel(keepInput){sel=null;draw();det();mark();if(!keepInput)$("q").value="";$("sug").style.display="none"}
 $("q").oninput=e=>{if(sel&&e.target.value!==S.find(s=>s.id==sel).name)clearSel(true);const v=norm(e.target.value.trim());const r=v?S.filter(s=>norm(s.name).includes(v)||norm(s.id)==v).slice(0,5):[];
@@ -204,8 +204,7 @@ $("sug").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)
 function cardC(c){const f=faseOf(c),u=safeUrl(c.link_oficial),ad=parseInt(c.adiamentos,10)||0;
  return `<div class="it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${LV[f].n}</span></div>
  <div><div class="k">Situação</div>${SIT[f]} ${f>=3?'<span class="tg ok">Confirmado</span>':'<span class="tg">Previsão</span>'}</div>
- ${c.motivo?`<div><div class="k">Motivo</div>${esc(c.motivo)}</div>`:""}
- <div><div class="k">Previsão da prova</div>${esc(c.previsao_meses)||"Sem previsão"}</div>
+ ${c.motivo?`<div><div class="k">O que está acontecendo</div>${esc(c.motivo)}</div>`:""}
  ${ad>0?`<div class="k" style="color:#ff8a8a">Adiado ${ad} ${ad==1?"vez":"vezes"}</div>`:""}
  ${u?`<a class="btn o" href="${esc(u)}" target="_blank" rel="noopener noreferrer" style="min-height:36px;font-size:13px">Conferir documento oficial</a>`:""}</div>`}
 function det(){
