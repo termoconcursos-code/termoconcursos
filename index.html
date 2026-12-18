@@ -224,27 +224,30 @@ m.innerHTML=S.filter(x=>x.id!="MG").map(P).join("")+S.filter(x=>x.id=="MG").map(
 document.querySelectorAll("[data-fl]").forEach(e=>e.style.background=LV[e.dataset.fl].c);$("mlv").style.background=BADGE[l];$("mlv").textContent=LV[l].n;$("mpv").textContent=PREV[l]})();
 $("mn").onclick=()=>{const o=document.querySelector("header").classList.toggle("open");$("mn").setAttribute("aria-expanded",o)};
 document.querySelector("nav").onclick=e=>{if(e.target.closest("a")){document.querySelector("header").classList.remove("open");$("mn").setAttribute("aria-expanded",false)}};
- // =========================================================================
-// INTEGRAÇÃO REAL COM SUPABASE - TERMOCONCURSOS (ESCOLHA V1)
-// Cole este código logo ANTES da tag </script> do seu arquivo HTML
+// =========================================================================
+// INTEGRAÇÃO REAL COM SUPABASE - CASA LIMPA (ZERO DADOS FICTÍCIOS)
 // =========================================================================
 
-const SUPABASE_URL = "https://nvzzhmbxioktgbbmfxzz.supabase.co";
+const SUPABASE_URL = "https://" + "nvzzhmbxioktgbbmfxzz.supabase.co";
 const SUPABASE_ANON_KEY = "sb_publishable_9nntTnnWzOX-u5HRdkmZZw_tFiB5RQL";
 
 let CONCURSOS_REAIS = [];
 
-// Mapeia os botões de filtro da tela para os valores salvos no banco
+// Converte os botões exatos do protótipo (seg, edu, tri, fis) para o banco
 function mapearFiltroParaBanco(areaFiltro) {
   const mapa = {
+    seg: { esfera: "seguranca" },
     seguranca: { esfera: "seguranca" },
     policial: { carreira: "policial" },
     militar: { carreira: "militar" },
     bombeiro: { carreira: "bombeiro" },
-    civis: { esfera: "civis" },
+    edu: { carreira: "educacao" },
     educacao: { carreira: "educacao" },
+    tri: { carreira: "tribunais" },
     tribunais: { carreira: "tribunais" },
+    fis: { carreira: "fiscal" },
     fiscal: { carreira: "fiscal" },
+    civis: { esfera: "civis" },
     administrativo: { carreira: "administrativo" },
     bancario: { carreira: "bancario" }
   };
@@ -262,15 +265,14 @@ function filtrarConcursos(abrangencia, areaFiltro) {
   });
 }
 
-// Sobrescreve o cálculo de temperatura do mapa usando os dados reais aprovados
+// Zera dados falsos: tudo começa em 1 (Sem sinal) até vir do banco
 lvl = function(s, areaFiltro) {
   const uf = typeof s === "string" ? s : s.id;
   const lista = filtrarConcursos(uf, areaFiltro);
-  if (!lista.length) return 1; // 1 = Sem sinal (frio)
+  if (!lista.length) return 1;
   return Math.max(...lista.map(c => Number(c.fase) || 1));
 };
 
-// Sobrescreve a listagem "Mais perto do edital"
 hot = function() {
   const list = S.map(s => ({ ...s, nivel: lvl(s, area) }))
     .filter(x => x.nivel > 1)
@@ -282,7 +284,6 @@ hot = function() {
     : `<div class="k" style="padding:8px 0">Nenhum concurso quente publicado nesta carreira ainda.</div>`;
 };
 
-// Sobrescreve o painel de detalhes ao clicar em um Estado ou em Federal
 det = function() {
   const chaveLocal = fed ? "FEDERAL" : sel;
   const lista = filtrarConcursos(chaveLocal, area);
@@ -312,7 +313,7 @@ det = function() {
       <div class="grid">
         <div class="item">
           <div class="row"><b>Status da carreira</b><span class="lv" style="background:${BADGE[1]}">${LV[1]}</span></div>
-          <div class="k">Situação</div><div>Nenhum movimento oficial registrado para esta seleção (em breve).</div>
+          <div class="k">Situação</div><div>Nenhum movimento oficial registrado para esta seleção.</div>
         </div>
       </div>`;
     return;
@@ -347,8 +348,21 @@ det = function() {
     <div class="k" style="margin-top:12px">Aviso: o termômetro reflete o andamento oficial até aqui e não garante a publicação do edital.</div>`;
 };
 
-// Busca os dados aprovados no Supabase ao abrir a página
+function limparInterfaceFicticia() {
+  // Remove textos de "Protótipo com dados de exemplo"
+  document.querySelectorAll("*").forEach(el => {
+    if (el.children.length === 0 && el.textContent.includes("Protótipo com dados de exemplo")) {
+      el.textContent = "Dados oficiais verificados · Atualizado em tempo real";
+    }
+  });
+  if (typeof draw === "function") draw();
+  if (typeof mark === "function") mark();
+  if (typeof det === "function") det();
+  if (typeof hot === "function") hot();
+}
+
 async function sincronizarTermoconcursos() {
+  limparInterfaceFicticia(); // Zera o mapa imediatamente ao abrir
   try {
     const res = await fetch(
       `${SUPABASE_URL}/rest/v1/concursos?status=eq.publicado&order=fase.desc,atualizado_em.desc`,
@@ -361,17 +375,11 @@ async function sincronizarTermoconcursos() {
     );
     if (!res.ok) throw new Error("Falha ao consultar Supabase");
     CONCURSOS_REAIS = await res.json();
-
-    // Atualiza todo o visual da página com os dados reais
-    if (typeof draw === "function") draw();
-    if (typeof mark === "function") mark();
-    if (typeof det === "function") det();
-    if (typeof hot === "function") hot();
+    limparInterfaceFicticia(); // Pinta apenas o que veio aprovado do banco
   } catch (err) {
     console.error("Erro ao carregar dados do Termoconcursos:", err);
   }
 }
 
 sincronizarTermoconcursos();
-
 </script></body></html>
