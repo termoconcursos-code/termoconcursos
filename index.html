@@ -366,7 +366,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("#mja");if(!a)ret
  let pd=null;try{pd=JSON.parse(localStorage.getItem("tc_pend")||"null")}catch(e){}
  if(pd){const r=await acompanhar(pd);if(r!="erro"){try{localStorage.removeItem("tc_pend")}catch(e){}}}
  let pp=null;try{pp=localStorage.getItem("tc_plano");localStorage.removeItem("tc_plano")}catch(e){}
- if(!(pp=="m"||pp=="a")){let br=0;try{br=+sessionStorage.getItem("tc_nr")||0}catch(e){}if(Date.now()-br<8000)return}
+ if(!(pp=="m"||pp=="a")){let br=0;try{br=+sessionStorage.getItem("tc_nr")||0}catch(e){}if(Date.now()-br<8000){let w="";try{w=sessionStorage.getItem("tc_why")||""}catch(e){}const d=document.createElement("div");d.setAttribute("role","alert");d.style.cssText="position:fixed;left:12px;right:12px;bottom:12px;z-index:99;background:#2a1a1a;color:#ff8a80;border:1px solid #ff8a80;border-radius:12px;padding:12px 14px;font:14px Inter,sans-serif";d.textContent="Não foi possível abrir Minha conta"+(w?": "+w:"")+". Entre novamente.";document.body.appendChild(d);return}}
  location.replace(pp=="m"||pp=="a"?"assinar.html?p="+pp:"minha-conta.html")
 })();
 function fit(){for(let i=0;i<4;i++){const h=$("map").getBoundingClientRect().height;if(h)document.querySelector(".th").style.width=(h*218/1100)+"px"}}
