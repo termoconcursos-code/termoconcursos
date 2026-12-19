@@ -210,12 +210,12 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();c
  const h=new URLSearchParams(location.hash.slice(1)).get("access_token");
  if(h){try{localStorage.setItem("tc_token",h)}catch(x){}history.replaceState(null,"",location.pathname)}
  try{TK=localStorage.getItem("tc_token")}catch(x){}
- if(!TK){try{sessionStorage.setItem("tc_nr",String(Date.now()));sessionStorage.setItem("tc_why","sem sessão guardada neste navegador")}catch(x){}location.replace("./");return}
+ if(!TK){try{sessionStorage.setItem("tc_nr",String(Date.now()));sessionStorage.setItem("tc_why","sem sessão guardada neste navegador")}catch(x){}location.replace("./?entrar=1");return}
  try{let r=await fetch(URL_SB+"/auth/v1/user",{headers:H(TK)});
   if(!r.ok){let rt=null;try{rt=localStorage.getItem("tc_rt")}catch(x){}
    if(rt){const rr=await fetch(URL_SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({refresh_token:rt})});
     if(rr.ok){const j=await rr.json();TK=j.access_token;try{localStorage.setItem("tc_token",TK);if(j.refresh_token)localStorage.setItem("tc_rt",j.refresh_token)}catch(x){}r=await fetch(URL_SB+"/auth/v1/user",{headers:H(TK)})}}}
-  if(!r.ok){WHY=r.status;throw(r.status==401||r.status==403?0:1)}EM=(await r.json()).email||""}catch(x){if(x!==0){$("v").innerHTML='<h1>Painel de acompanhamento</h1><div class="card"><div class="sub">Não foi possível conectar agora. Verifique sua internet e <a href="" style="color:inherit;font-weight:700">tente de novo</a>.</div></div>';return}try{localStorage.removeItem("tc_token");localStorage.removeItem("tc_rt")}catch(y){}try{sessionStorage.setItem("tc_nr",String(Date.now()));sessionStorage.setItem("tc_why","o servidor recusou a sessão (código "+(WHY||"?")+")")}catch(y){}location.replace("./");return}
+  if(!r.ok){WHY=r.status;throw(r.status==401||r.status==403?0:1)}EM=(await r.json()).email||""}catch(x){if(x!==0){$("v").innerHTML='<h1>Painel de acompanhamento</h1><div class="card"><div class="sub">Não foi possível conectar agora. Verifique sua internet e <a href="" style="color:inherit;font-weight:700">tente de novo</a>.</div></div>';return}try{localStorage.removeItem("tc_token");localStorage.removeItem("tc_rt")}catch(y){}try{sessionStorage.setItem("tc_nr",String(Date.now()));sessionStorage.setItem("tc_why","o servidor recusou a sessão (código "+(WHY||"?")+")")}catch(y){}location.replace("./?entrar=1");return}
  $("av").textContent=(EM[0]||"?").toUpperCase();
  try{
   const g=(p,t)=>fetch(URL_SB+"/rest/v1/"+p,{headers:H(t)});
