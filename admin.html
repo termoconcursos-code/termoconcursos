@@ -68,14 +68,16 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Concursos publicados</div><div class="n" id="mPub">–</div></div>
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
-  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button></div>
-  <div class="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><button class="btn" id="bNovo">+ Novo Concurso</button></div>
+  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button></div>
+  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><button class="btn" id="bNovo">+ Novo Concurso</button></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
   <div id="pubPane" class="hide">
    <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select></div>
    <div class="list" id="pubList"></div>
   </div>
+  <div id="pnPane" class="hide"><div class="metrics" id="pnK"></div><div class="list" id="pnG"></div></div>
+  <div id="usPane" class="hide"><div class="flt" style="grid-template-columns:1fr auto"><input id="uBusca" placeholder="Buscar por e-mail" aria-label="Buscar por e-mail"><button class="btn o" id="uBt" type="button">Buscar</button></div><div class="list" id="usList"></div></div>
  </div>
 </div>
 
@@ -101,6 +103,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="f"><label for="adi">Adiamentos</label><input id="adi" type="number" min="0" value="0"></div>
   </div>
   <div class="f" id="stBox"><label for="sta">Status</label><select id="sta"><option value="pendente">Pendente</option><option value="publicado">Publicado</option></select></div>
+  <div class="f hide" id="nvBox"><label style="display:flex;gap:8px;align-items:center;color:var(--ink)"><input type="checkbox" id="nv" style="width:auto;min-height:0">Correção: não avisar quem acompanha</label></div>
   <div class="msg" id="mDlg"></div>
   <div class="acts" style="justify-content:flex-end;margin-top:6px">
    <button type="button" class="btn o" id="bCancel">Cancelar</button>
@@ -183,10 +186,12 @@ function renderPub(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSt
   <div class="acts"><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn ok sm" data-a="${o?"sh":"hd"}" data-id="${esc(c.id)}">${o?"Reexibir":"Ocultar"}</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join(""):'<div class="card sub">Nenhum concurso encontrado.</div>'}
 $("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
 ["qBusca","qAbr","qSta"].forEach(i=>$(i).addEventListener("input",renderPub));
-document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t=="tri";
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
- $("fila").classList.toggle("hide",!t);$("pubPane").classList.toggle("hide",t);
- $("tTitle").textContent=t?"Triagem":"Publicados";$("tSub").textContent=t?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos"});
+ [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["usPane","us"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
+ $("bar").classList.toggle("hide",t=="pn"||t=="us");flash($("mApp"),"");
+ $("tTitle").textContent=t=="tri"?"Triagem":"Publicados";$("tSub").textContent=t=="tri"?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos";
+ if(t=="pn")painel();if(t=="us")usuarios()});
 
 /* ---------- Aprovação: atualiza o registro já publicado (mantém o id e o histórico) ---------- */
 const norm=s=>String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," ");
@@ -218,11 +223,36 @@ $("fila").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;
   if(error)return flash($("mApp"),"Erro ao excluir: "+error.message);carregar()}};
 $("pubList").onclick=$("fila").onclick;
 
+/* ---------- Painel e usuários ---------- */
+function bars(t,a,cor){const m=Math.max(1,...a.map(x=>x.n));
+ return `<div class="card"><div class="k">${t} · total ${a.reduce((q,x)=>q+x.n,0)}</div><svg viewBox="0 0 300 80" preserveAspectRatio="none" style="width:100%;height:90px;margin-top:10px">${a.map((x,i)=>{const h=Math.max(x.n/m*74,1);return `<rect x="${i*10+1}" y="${78-h}" width="8" height="${h}" fill="${cor}"><title>${x.d}: ${x.n}</title></rect>`}).join("")}</svg><div class="sub row"><span>${a[0].d.slice(5)}</span><span>${a[a.length-1].d.slice(5)}</span></div></div>`}
+async function painel(){const {data,error}=await db.rpc("admin_resumo",{p_dias:30});
+ if(error)return flash($("mApp"),"Erro no painel: "+error.message);
+ const pl=data.planos||{},fs=data.fases||{};
+ $("pnK").innerHTML=`<div class="card"><div class="k">Usuários cadastrados</div><div class="n">${data.usuarios}</div><div class="sub">${Object.keys(pl).map(k=>esc(k)+": "+pl[k]).join(" · ")}</div></div><div class="card"><div class="k">Acompanhamentos</div><div class="n">${data.acompanhamentos}</div></div><div class="card"><div class="k">Avisos enviados (7 dias)</div><div class="n">${data.avisos7}</div><div class="sub">Último envio: ${data.ult_aviso?esc(new Date(data.ult_aviso).toLocaleString("pt-BR")):"nenhum"}</div></div>`;
+ $("pnG").innerHTML=bars("Cadastros por dia",data.cadastros,"#4E9A52")+bars("Visitas por dia",data.visitas,"#4F7BA3")+bars("Novos acompanhamentos por dia",data.acomp,"#A98616")+`<div class="card"><div class="k">Concursos publicados por fase</div>${[5,4,3,2,1].map(f=>`<div class="row" style="margin-top:8px"><span>${f} · ${FASES[f]}</span><b>${fs[f]||0}</b></div>`).join("")}</div>`}
+let USERS=[];
+async function usuarios(){const {data,error}=await db.rpc("admin_usuarios",{p_busca:$("uBusca").value.trim()||null});
+ if(error)return flash($("mApp"),"Erro: "+error.message);USERS=data||[];
+ $("usList").innerHTML=USERS.length?USERS.map(u=>`<div class="card it"><div class="row"><b>${esc(u.email)}</b><span class="tg">${esc(u.plano)}${u.plano_ate?" até "+esc(String(u.plano_ate).slice(0,10)):""}</span></div>
+ <div class="sub">Cadastro ${esc(String(u.criado_em).slice(0,10))} · último acesso ${u.ultimo_acesso?esc(String(u.ultimo_acesso).slice(0,10)):"nunca"} · acompanha ${u.qtd}</div>
+ <div class="acts"><button class="btn o sm" data-u="ver" data-id="${esc(u.user_id)}">Concursos</button><button class="btn o sm" data-u="pl" data-id="${esc(u.user_id)}">Alterar plano</button><button class="btn o sm" data-u="rm" data-id="${esc(u.user_id)}" style="color:#ff8a8a">Excluir conta</button></div><div id="ud-${esc(u.user_id)}"></div></div>`).join(""):'<div class="card sub">Nenhum usuário encontrado.</div>'}
+$("uBt").onclick=usuarios;
+$("usList").onclick=async e=>{const b=e.target.closest("[data-u]");if(!b)return;const id=b.dataset.id,u=USERS.find(x=>x.user_id==id);if(!u)return;
+ if(b.dataset.u=="ver"){const {data,error}=await db.rpc("admin_acompanhados",{p_user:id});
+  $("ud-"+id).innerHTML=error?esc(error.message):(data.length?data.map(x=>`<div class="sub">• ${esc(x.orgao||("Busca: "+x.termo))}</div>`).join(""):'<div class="sub">Nenhum concurso acompanhado.</div>');return}
+ if(b.dataset.u=="pl"){const p=prompt("Plano (livre, mensal ou anual):",u.plano);if(!p)return;let ate=null;
+  if(p.trim()!="livre"){ate=prompt("Válido até (AAAA-MM-DD):",String(u.plano_ate||"").slice(0,10));if(!ate)return}
+  const {error}=await db.rpc("admin_plano",{p_user:id,p_plano:p.trim(),p_ate:ate?ate+"T23:59:59-03:00":null});
+  if(error)return flash($("mApp"),"Erro: "+error.message);return usuarios()}
+ if(b.dataset.u=="rm"){if(!confirm("Excluir a conta "+u.email+"? Todos os dados dela serão apagados e isso não pode ser desfeito."))return;
+  const {error}=await db.rpc("admin_excluir_usuario",{p_user:id});if(error)return flash($("mApp"),"Erro: "+error.message);usuarios()}};
+
 /* ---------- Formulário (editar / novo) ---------- */
 function abrir(c){editId=c?c.id:null;
  $("dTitle").textContent=c?"Editar concurso":"Novo concurso";
  $("newOnly").classList.toggle("hide",!!c);const pd=!c||c.status!="pendente";$("atBox").classList.toggle("hide",pd);if(c){$("atz").innerHTML=opcoesAtz(c);$("atz").value=c.atualiza_id||""}$("stBox").classList.toggle("hide",!!c);
- $("bSaveApprove").classList.toggle("hide",pd);
+ $("bSaveApprove").classList.toggle("hide",pd);$("nvBox").classList.toggle("hide",pd);$("nv").checked=false;
  $("bSave").textContent=c?"Salvar":"Cadastrar";
  $("org").value=c?c.orgao||"":"";$("fas").value=c?Math.min(5,Math.max(1,c.fase|0||1)):1;
  $("prv").value=c?c.previsao_meses||"":"";$("mot").value=c?c.motivo||"":"";
@@ -238,7 +268,8 @@ async function salvar(aprovar){
  const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim()||null,link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),atualizado_em:new Date().toISOString()};
  let r;
  if(editId){const ex=TODOS.find(x=>String(x.id)==String(editId));
-  if(ex){if(+ex.fase!=d.fase&&!confirm("A fase mudou de "+ex.fase+" para "+d.fase+". Quem acompanha este concurso será avisado. Continuar?"))return}
+  if(ex){if(+ex.fase!=d.fase){if($("nv").checked){const q=await db.rpc("admin_corrigir_fase",{p_id:editId,p_fase:d.fase});if(q.error)return flash($("mDlg"),"Erro: "+q.error.message)}
+   else if(!confirm("A fase mudou de "+ex.fase+" para "+d.fase+". Quem acompanha este concurso será avisado. Continuar?"))return}}
   else d.atualiza_id=$("atz").value||null;r=await db.from("concursos").update(d).eq("id",editId);
   if(!r.error&&aprovar){const base=FILA.find(x=>String(x.id)==String(editId))||{};r=await aprovarConcurso(Object.assign({},base,d,{id:editId}));if(r&&r.cancelado){$("dlg").close();return carregar()}}}
  else{Object.assign(d,{abrangencia:$("abr").value,carreira:$("car").value,esfera:$("esf").value,status:$("sta").value});r=await db.from("concursos").insert(d)}
