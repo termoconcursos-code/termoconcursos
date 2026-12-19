@@ -349,6 +349,9 @@ rbT("Sessão","Freio contra vaivém entre a página inicial e Minha conta",async
 rbT("Sessão","Falha de internet em Minha conta não desloga o usuário",async()=>{
  const t=(await rbPage("minha-conta.html")).txt;rbOk(/r\.status==401\|\|r\.status==403\?0:1/.test(t)&&/if\(x!==0\)/.test(t),"qualquer falha ainda apaga a sessão")});
 
+rbT("Sessão","Minha conta sem login abre o formulário de entrada (sem piscar)",async()=>{
+ const a=(await rbPage("index.html")).txt,b=(await rbPage("minha-conta.html")).txt;
+ rbOk(/closest\('a\[href="minha-conta\.html"\]'\)/.test(a)&&/entrar=1/.test(a),"a página inicial não abre o formulário ao clicar em Minha conta sem login");rbOk((b.match(/\.\/\?entrar=1/g)||[]).length>=2,"Minha conta não devolve para o formulário de entrada")});
 /* Planos, preços e textos combinados */
 ["index.html","minha-conta.html","assinar.html"].forEach(f=>rbT("Planos e preços",f+" mostra R$ 12,90 e R$ 99",async()=>{
  const t=(await rbPage(f)).txt;rbOk(/12,90/.test(t),"não encontrei R$ 12,90");rbOk(/R\$\s?99\b/.test(t),"não encontrei R$ 99")}));
