@@ -130,7 +130,7 @@ section{padding:24px 0}h2{font-size:22px}
 @media(max-width:700px){.acct{padding:20px 18px}.hd .btn{margin-left:auto;min-height:40px;padding:0 16px}.mn{margin-left:0}}
 .tst{background:#3B2F00;color:#F2D77A;font:600 12px Inter,sans-serif;text-align:center;padding:6px 10px}
 .src{display:inline-block;margin-top:8px;font-size:12px;color:var(--mute);text-decoration:underline}
-dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(0,0,0,.65)}dialog{overflow-x:hidden}dialog *{box-sizing:border-box;max-width:100%}.dm input[type=email]{box-sizing:border-box}.dm{width:100%}
 .ml{list-style:none;margin:14px 0 18px;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px}.ml li::before{content:"✓";color:#8BCB7E;font-weight:700;margin-right:10px}
 .mb{display:flex;gap:8px;flex-wrap:wrap}.mx{display:block;margin:14px auto 0;background:none;border:0;color:var(--mute);font:600 13px Inter,sans-serif;cursor:pointer;min-height:36px}
 .op{display:block;width:100%;text-align:left;margin-top:10px;min-height:48px;background:var(--card2);border:1px solid var(--line);border-radius:12px;color:var(--ink);font:600 15px Inter,sans-serif;padding:0 16px;cursor:pointer}.op:hover{border-color:var(--mute)}
@@ -188,7 +188,7 @@ dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px 
   <svg id="map" viewBox="0 0 613 660" role="img" aria-label="Mapa 3D do Brasil"></svg>
  </div></div>
 </div>
-<section id="det" data-keep><h2>O que está previsto na sua região</h2><div class="sub">Escolha um estado e veja a fase de cada concurso.</div></section>
+<section id="det" data-keep><h2>Concursos na sua região</h2><div class="sub">Escolha um estado e veja a fase de cada concurso.</div></section>
 <section id="alta" data-keep><h2>Editais iminentes</h2><div class="sub" id="altasub"></div><div class="hot" id="hot"></div></section>
 <section id="como"><div class="panel how-p"><h2>Como funciona</h2>
 <p class="lead how-lead">Veja o quão perto está o seu concurso. Em 3 passos.</p>
@@ -213,7 +213,7 @@ dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px 
 <div class="alert"><input type="email" id="em" placeholder="Seu melhor e-mail" aria-label="E-mail"><button class="btn" id="go" type="button">Criar conta grátis</button></div>
 <label class="cons" id="consl"><input type="checkbox" id="ck"><span>Concordo em receber avisos por e-mail, conforme a LGPD, e li os <a href="termos.html" target="_blank" rel="noopener">Termos de Uso</a> e a <a href="privacidade.html" target="_blank" rel="noopener">Política de Privacidade</a>. O acesso é por link, sem senha, e você pode sair quando quiser.</span></label><div class="sub" id="gomsg" style="margin-top:8px"></div>
 </div></section>
-<div class="foot">TermoConcursos é um portal informativo independente. As previsões são estimativas baseadas em dados públicos e em provas anteriores, não informações oficiais. Alguns links podem ser de afiliados. · <a href="termos.html" style="text-decoration:underline">Termos de Uso</a> · <a href="privacidade.html" style="text-decoration:underline">Política de Privacidade</a></div>
+<div class="foot">© 2026 TermoConcursos. Todos os direitos reservados. · Portal informativo independente; as informações vêm de fontes públicas oficiais. Alguns links podem ser de afiliados. · <a href="termos.html" style="text-decoration:underline">Termos de Uso</a> · <a href="privacidade.html" style="text-decoration:underline">Política de Privacidade</a></div>
 </main>
 <dialog id="mais"><div id="dh"></div><div id="db"></div><button class="mx" id="mno" type="button">Agora não</button></dialog>
 <script>
@@ -262,7 +262,7 @@ $("q").onkeydown=e=>{if(e.key=="Enter"){const f=$("sug").querySelector("[data-p]
 $("sug").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)};
 function cardC(c){const f=faseOf(c),u=safeUrl(c.link_oficial),ad=parseInt(c.adiamentos,10)||0;
  return `<div class="it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${LV[f].n}</span></div>
- <div><div class="k">Situação</div>${SIT[f]} ${f>=3?'<span class="tg ok">Confirmado</span>':'<span class="tg">Previsão</span>'}</div>
+ <div><div class="k">Situação</div>${SIT[f]} ${f>=3?'<span class="tg ok">Confirmado</span>':''}</div>
  ${c.motivo?`<div><div class="k">O que está acontecendo</div>${esc(c.motivo)}</div>`:""}
  ${ad>0?`<div class="k" style="color:#ff8a8a">Adiado ${ad} ${ad==1?"vez":"vezes"}</div>`:""}
  <button class="btn" type="button" data-more="${esc(c.orgao)}" style="min-height:40px;font-size:14px">Saiba mais sobre este concurso</button>
@@ -332,7 +332,7 @@ function R(){const c=CONC.find(x=>x.orgao==ORG_MAIS)||{fase:1,orgao:ORG_MAIS,esf
  const back=`<button class="bk" data-back="1" type="button">← Voltar</button>`;
  $("dh").innerHTML=`<div class="sub">${USAR_DADOS_REAIS?"Ficha do concurso":"Ficha do concurso · dados fictícios"}</div><h2 style="font-size:21px;margin:4px 0 0">${esc(ORG_MAIS)}</h2>`;
  if(ST.t=="a"||!ST.t){$("db").innerHTML=`<div class="ph"><i style="background:${COR(f)}"></i>${LV[f].n}</div>${nx?`<div class="pn">Próxima etapa: ${nx.n}</div>`:`<div class="pn">Edital publicado</div>`}${ad?`<div class="sub" style="color:#ff8a8a">Adiado ${ad} ${ad==1?"vez":"vezes"}</div>`:""}
- ${USAR_DADOS_REAIS?(c.previsao_meses?`<dl class="fc"><dt>Previsão</dt><dd>${esc(c.previsao_meses)}</dd></dl>`:""):`<dl class="fc"><dt>Banca</dt><dd>${F.banca}</dd><dt>Vagas</dt><dd>${F.vagas}</dd><dt>Remuneração</dt><dd>${F.sal}</dd><dt>Matérias</dt><dd>${F.mat.join(", ")}</dd></dl>`}
+ ${USAR_DADOS_REAIS?(""):`<dl class="fc"><dt>Banca</dt><dd>${F.banca}</dd><dt>Vagas</dt><dd>${F.vagas}</dd><dt>Remuneração</dt><dd>${F.sal}</dd><dt>Matérias</dt><dd>${F.mat.join(", ")}</dd></dl>`}
  <div class="pt">Qual é o seu momento?</div><button class="op" data-m="e">Já estudo para este concurso</button><button class="op" data-m="c">Quero começar</button>`}
  else if(ST.t=="e"){$("db").innerHTML=`${back}<div class="rs">Perder um prazo pode custar a sua vaga.</div><div class="sub">Inscrição, isenção e retificações têm data para acabar. ${nx?`Avisamos você assim que passar para <b>${nx.n}</b>, sem precisar conferir o Diário Oficial todo dia.`:"Avisamos você se houver qualquer alteração na situação deste concurso."}</div><button class="btn" data-avise="1" type="button" style="width:100%;margin-top:16px">Quero ser avisado (${LIVRE} concurso grátis)</button><div class="sub" style="margin-top:8px">Grátis para 1 concurso.</div>`}
  else if(ST.t=="conta"){viewConta(ST)}
