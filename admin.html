@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="pt-BR">
 <head>
-<meta charset="utf-8">
+<meta charset="utf-8"><link rel="icon" type="image/png" href="/favicon.png"><link rel="apple-touch-icon" href="/apple-touch-icon.png">
 <title>Termoconcursos · Painel administrativo</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow">
@@ -323,6 +323,31 @@ rbT("Páginas","Serviços externos respondem (Supabase, Mercado Pago)",async()=>
  rbOk(!ruins.length,"sem resposta de: "+ruins.join(", "))});
 ["index.html","minha-conta.html","assinar.html"].forEach(f=>rbT("Desempenho",f+" é leve para o 4G",async()=>{
  const kb=Math.round((await rbPage(f)).txt.length/1024);rbWarn(kb<=400,"pesa "+kb+" KB (imagens embutidas no código). Vale mover os logos para arquivos separados")}));
+
+/* Lote 3: ícone, salvar acompanhamento, lista do Explorar, loop e layout */
+RBPAGES.concat(["admin.html"]).forEach(f=>rbT("Identidade",f+" mostra o logo na aba e nos favoritos",async()=>{
+ const p=await rbPage(f);rbOk(/<link[^>]+rel=["']icon["'][^>]+href=["'][^"']*favicon\.png/i.test(p.txt),"falta o link do ícone (favicon.png) no <head>");
+ rbOk(/<link[^>]+rel=["']apple-touch-icon["']/i.test(p.txt),"falta o ícone para a tela inicial do celular")}));
+rbT("Identidade","Arquivos de ícone existem (favicon.png e apple-touch-icon.png)",async()=>{
+ for(const a of ["favicon.png","apple-touch-icon.png"]){const r=await fetch(a+"?robo="+Date.now(),{cache:"no-store"});rbOk(r.ok,a+" não abre (HTTP "+r.status+")");rbOk(/image\/png/i.test(r.headers.get("content-type")||""),a+" não é imagem PNG")}});
+rbT("Acompanhar","Só avança para o painel depois do servidor confirmar o salvamento",async()=>{
+ const t=(await rbPage("minha-conta.html")).txt;rbOk(/salvar\(i\)\.then\(/.test(t),"o clique não espera a confirmação do servidor");rbOk(!/MY\.push\(i\);salvar\(i\)/.test(t),"ainda marca como salvo antes de confirmar")});
+rbT("Acompanhar","Erro ao salvar aparece na tela do Explorar, com o código do erro",async()=>{
+ const t=(await rbPage("minha-conta.html")).txt;rbOk(/class="flash err"/.test(t)&&/\(erro "\+/.test(t),"o erro não é mostrado ao usuário")});
+rbT("Acompanhar","Clique duplo não envia dois pedidos ao mesmo tempo",async()=>{
+ const t=(await rbPage("minha-conta.html")).txt;rbOk(/if\(MY\.includes\(i\)\|\|SAV\)return/.test(t),"falta a trava contra clique duplo")});
+rbT("Acompanhar","Todo concurso publicado tem id único (necessário para acompanhar)",async()=>{
+ const r=await rbPubs();rbOk(r.status==200&&Array.isArray(r.rows),"não foi possível ler os concursos");
+ const ids=r.rows.map(x=>x.id);rbOk(ids.every(x=>x!=null&&x!==""),"há concurso publicado sem id");rbOk(new Set(ids).size==ids.length,"há ids repetidos")});
+rbT("Layout","Lista do Explorar tem altura própria (a página não cresce sem fim)",async()=>{
+ const t=(await rbPage("minha-conta.html")).txt;rbOk(/id="xlist"/.test(t)&&/\.xlist\{[^}]*max-height[^}]*overflow-y:auto/.test(t),"a lista do Explorar não tem altura máxima com rolagem")});
+rbT("Layout","Painel aproveita telas largas (notebook grande e monitor)",async()=>{
+ const t=(await rbPage("minha-conta.html")).txt;rbOk(/min-width:1400px/.test(t)&&/min-width:1800px/.test(t),"faltam as regras para telas acima de 1400 px")});
+rbT("Sessão","Freio contra vaivém entre a página inicial e Minha conta",async()=>{
+ const a=(await rbPage("index.html")).txt,b=(await rbPage("minha-conta.html")).txt;
+ rbOk(/tc_nr/.test(a),"a página inicial não tem o freio anti-loop");rbOk(/tc_nr/.test(b),"Minha conta não avisa a inicial ao devolver o usuário")});
+rbT("Sessão","Falha de internet em Minha conta não desloga o usuário",async()=>{
+ const t=(await rbPage("minha-conta.html")).txt;rbOk(/r\.status==401\|\|r\.status==403\?0:1/.test(t)&&/if\(x!==0\)/.test(t),"qualquer falha ainda apaga a sessão")});
 
 /* Planos, preços e textos combinados */
 ["index.html","minha-conta.html","assinar.html"].forEach(f=>rbT("Planos e preços",f+" mostra R$ 12,90 e R$ 99",async()=>{
