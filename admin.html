@@ -84,6 +84,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="f"><label for="esf">Esfera</label><select id="esf"><option value="seguranca">Segurança pública</option><option value="civis">Civis</option></select></div>
   </div>
   <div class="f"><label for="org">Órgão</label><input id="org" required maxlength="200"></div>
+  <div class="f" id="atBox"><label for="atz">Atualiza um concurso já publicado?</label><select id="atz"></select></div>
   <div class="g2">
    <div class="f"><label for="fas">Fase</label><select id="fas"></select></div>
    <div class="f"><label for="prv">Previsão (meses)</label><input id="prv" maxlength="60" placeholder="Ex.: 5 a 8 meses"></div>
@@ -115,7 +116,7 @@ const BADGE=["","#4F7BA3","#4E9A52","#A98616","#C4691F","#C0372B"];
 const UFS=["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
 const CARR=["policial","militar","bombeiro","educacao","tribunais","fiscal","administrativo","bancario"];
 const CARRN={policial:"Policial",militar:"Militar",bombeiro:"Bombeiro",educacao:"Educação",tribunais:"Tribunais",fiscal:"Fiscal",administrativo:"Administrativo",bancario:"Bancário"};
-let FILA=[],editId=null;
+let FILA=[],PUBS=[],editId=null;
 
 $("abr").innerHTML=["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
 $("car").innerHTML=CARR.map(c=>`<option value="${c}">${CARRN[c]}</option>`).join("");
@@ -140,11 +141,13 @@ async function carregar(){
  flash($("mApp"),"");
  const desde=new Date(Date.now()-7*864e5).toISOString();
  const cnt=(t,f)=>f(db.from(t).select("*",{count:"exact",head:true}));
- const [v,p,n,q]=await Promise.all([
+ const [v,p,n,q,pb]=await Promise.all([
   cnt("visitas",x=>x.gte("criado_em",desde)),
   cnt("concursos",x=>x.eq("status","publicado")),
   cnt("concursos",x=>x.eq("status","pendente")),
-  db.from("concursos").select("*").eq("status","pendente").order("atualizado_em",{ascending:false})]);
+  db.from("concursos").select("*").eq("status","pendente").order("atualizado_em",{ascending:false}),
+  db.from("concursos").select("id,orgao,fase,abrangencia,carreira").eq("status","publicado").order("orgao")]);
+ PUBS=pb.error?[]:(pb.data||[]);
  $("mVis").textContent=v.error?"erro":v.count;
  $("mPub").textContent=p.error?"erro":p.count;
  $("mPen").textContent=n.error?"erro":n.count;
@@ -152,20 +155,40 @@ async function carregar(){
  FILA=q.data||[];render();
  if(v.error)flash($("mApp"),"Visitas: "+v.error.message)}
 
+function destinoTxt(c,f){const x=c.atualiza_id&&PUBS.find(p=>String(p.id)==String(c.atualiza_id));
+ return x?`<div class="sub" style="color:var(--ok)">Atualiza o concurso publicado: <b>${esc(x.orgao)}</b> (fase ${esc(x.fase)} → ${f})</div>`:'<div class="sub">Será publicado como novo registro</div>'}
+function opcoesAtz(c){const g=p=>(p.abrangencia==c.abrangencia?0:1);
+ const l=PUBS.slice().sort((a,b)=>g(a)-g(b)||String(a.orgao).localeCompare(String(b.orgao),"pt-BR"));
+ return '<option value="">Nenhum (publicar como novo)</option>'+l.map(p=>`<option value="${esc(p.id)}">${esc(p.orgao)} · ${esc(p.abrangencia)} · fase ${esc(p.fase)}</option>`).join("")}
 function render(){
  $("fila").innerHTML=FILA.length?FILA.map(c=>{const f=Math.min(5,Math.max(1,c.fase|0||1));
   return `<div class="card it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${f} · ${FASES[f]}</span></div>
   <div class="tags"><span class="tg">${esc(c.abrangencia)}</span><span class="tg">${esc(CARRN[c.carreira]||c.carreira)}</span>${c.adiamentos>0?`<span class="tg" style="color:#ff8a8a">adiado ${esc(c.adiamentos)}x</span>`:""}</div>
-  <div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>
+  ${destinoTxt(c,f)}<div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>
   <div class="acts"><button class="btn ok sm" data-a="ap" data-id="${esc(c.id)}">Aprovar</button><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join("")
   :'<div class="card sub">Nenhum registro pendente.</div>'}
+
+/* ---------- Aprovação: atualiza o registro já publicado (mantém o id e o histórico) ---------- */
+const norm=s=>String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," ");
+async function aprovarConcurso(c){
+ const agora=new Date().toISOString();
+ let ex=null;
+ if(c.atualiza_id){const q=await db.from("concursos").select("*").eq("id",c.atualiza_id).eq("status","publicado");if(q.error)return q;ex=(q.data||[])[0]||null}
+ if(!ex){const q=await db.from("concursos").select("*").eq("status","publicado").eq("abrangencia",c.abrangencia);if(q.error)return q;ex=(q.data||[]).find(x=>String(x.id)!=String(c.id)&&norm(x.orgao)==norm(c.orgao))||null}
+ if(!ex)return db.from("concursos").update({status:"publicado",atualiza_id:null,atualizado_em:agora}).eq("id",c.id);
+ if(!confirm("Atualizar \""+ex.orgao+"\" (hoje na fase "+ex.fase+") para a fase "+c.fase+"? O registro existente é mantido e quem o acompanha será avisado."))return {cancelado:true};
+ const prv=(c.previsao_meses&&norm(c.previsao_meses)!="a confirmar")?c.previsao_meses:ex.previsao_meses;
+ const u=await db.from("concursos").update({fase:c.fase,previsao_meses:prv,motivo:c.motivo,link_oficial:c.link_oficial,adiamentos:c.adiamentos,atualizado_em:agora}).eq("id",ex.id);
+ if(u.error)return u;
+ return db.from("concursos").delete().eq("id",c.id)}
 
 $("fila").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;
  const id=b.dataset.id,c=FILA.find(x=>String(x.id)==id);if(!c)return;
  if(b.dataset.a=="ed")return abrir(c);
  if(b.dataset.a=="ap"){b.disabled=true;
-  const {error}=await db.from("concursos").update({status:"publicado",atualizado_em:new Date().toISOString()}).eq("id",id);
-  if(error){b.disabled=false;return flash($("mApp"),"Erro ao aprovar: "+error.message)}return carregar()}
+  const r=await aprovarConcurso(c);
+  if(r&&r.error){b.disabled=false;return flash($("mApp"),"Erro ao aprovar: "+r.error.message)}
+  b.disabled=false;return carregar()}
  if(b.dataset.a=="rm"){if(!confirm("Excluir definitivamente \""+c.orgao+"\"?"))return;
   const {error}=await db.from("concursos").delete().eq("id",id);
   if(error)return flash($("mApp"),"Erro ao excluir: "+error.message);carregar()}};
@@ -173,7 +196,7 @@ $("fila").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;
 /* ---------- Formulário (editar / novo) ---------- */
 function abrir(c){editId=c?c.id:null;
  $("dTitle").textContent=c?"Editar concurso":"Novo concurso";
- $("newOnly").classList.toggle("hide",!!c);$("stBox").classList.toggle("hide",!!c);
+ $("newOnly").classList.toggle("hide",!!c);$("atBox").classList.toggle("hide",!c);if(c){$("atz").innerHTML=opcoesAtz(c);$("atz").value=c.atualiza_id||""}$("stBox").classList.toggle("hide",!!c);
  $("bSaveApprove").classList.toggle("hide",!c);
  $("bSave").textContent=c?"Salvar":"Cadastrar";
  $("org").value=c?c.orgao||"":"";$("fas").value=c?Math.min(5,Math.max(1,c.fase|0||1)):1;
@@ -189,7 +212,8 @@ async function salvar(aprovar){
  const lnk=$("lnk").value.trim();if(!/^https?:\/\//i.test(lnk))return flash($("mDlg"),"O link oficial deve começar com http:// ou https://");
  const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim()||null,link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),atualizado_em:new Date().toISOString()};
  let r;
- if(editId){if(aprovar)d.status="publicado";r=await db.from("concursos").update(d).eq("id",editId)}
+ if(editId){d.atualiza_id=$("atz").value||null;r=await db.from("concursos").update(d).eq("id",editId);
+  if(!r.error&&aprovar){const base=FILA.find(x=>String(x.id)==String(editId))||{};r=await aprovarConcurso(Object.assign({},base,d,{id:editId}));if(r&&r.cancelado){$("dlg").close();return carregar()}}}
  else{Object.assign(d,{abrangencia:$("abr").value,carreira:$("car").value,esfera:$("esf").value,status:$("sta").value});r=await db.from("concursos").insert(d)}
  if(r.error)return flash($("mDlg"),"Erro: "+r.error.message);
  $("dlg").close();carregar()}
