@@ -43,7 +43,8 @@ textarea{min-height:76px;resize:vertical}
 .hide{display:none!important}
 dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:16px;padding:22px;width:min(560px,calc(100vw - 24px));max-height:92vh;overflow:auto}
 dialog::backdrop{background:rgba(0,0,0,.7)}
-@media(max-width:700px){.metrics{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.c{padding:0 16px}}
+.tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line)}.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer}.tab.on{color:var(--ink);border-color:var(--red)}.flt{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:16px}
+@media(max-width:700px){.flt{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.c{padding:0 16px}}
 </style>
 </head>
 <body>
@@ -67,9 +68,14 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Concursos publicados</div><div class="n" id="mPub">–</div></div>
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
-  <div class="bar"><div><h2>Fila de moderação</h2><div class="sub">Registros com status pendente</div></div><button class="btn" id="bNovo">+ Novo Concurso</button></div>
+  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button></div>
+  <div class="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><button class="btn" id="bNovo">+ Novo Concurso</button></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
+  <div id="pubPane" class="hide">
+   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select></div>
+   <div class="list" id="pubList"></div>
+  </div>
  </div>
 </div>
 
@@ -116,7 +122,7 @@ const BADGE=["","#4F7BA3","#4E9A52","#A98616","#C4691F","#C0372B"];
 const UFS=["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
 const CARR=["policial","militar","bombeiro","educacao","tribunais","fiscal","administrativo","bancario"];
 const CARRN={policial:"Policial",militar:"Militar",bombeiro:"Bombeiro",educacao:"Educação",tribunais:"Tribunais",fiscal:"Fiscal",administrativo:"Administrativo",bancario:"Bancário"};
-let FILA=[],PUBS=[],editId=null;
+let FILA=[],PUBS=[],TODOS=[],editId=null;
 
 $("abr").innerHTML=["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
 $("car").innerHTML=CARR.map(c=>`<option value="${c}">${CARRN[c]}</option>`).join("");
@@ -146,13 +152,13 @@ async function carregar(){
   cnt("concursos",x=>x.eq("status","publicado")),
   cnt("concursos",x=>x.eq("status","pendente")),
   db.from("concursos").select("*").eq("status","pendente").order("atualizado_em",{ascending:false}),
-  db.from("concursos").select("id,orgao,fase,abrangencia,carreira").eq("status","publicado").order("orgao")]);
- PUBS=pb.error?[]:(pb.data||[]);
+  db.from("concursos").select("*").in("status",["publicado","oculto"]).order("orgao")]);
+ TODOS=pb.error?[]:(pb.data||[]);PUBS=TODOS.filter(x=>x.status=="publicado");
  $("mVis").textContent=v.error?"erro":v.count;
  $("mPub").textContent=p.error?"erro":p.count;
  $("mPen").textContent=n.error?"erro":n.count;
  if(q.error){flash($("mApp"),"Erro ao carregar a fila: "+q.error.message);return}
- FILA=q.data||[];render();
+ FILA=q.data||[];render();renderPub();
  if(v.error)flash($("mApp"),"Visitas: "+v.error.message)}
 
 function destinoTxt(c,f){const x=c.atualiza_id&&PUBS.find(p=>String(p.id)==String(c.atualiza_id));
@@ -167,6 +173,20 @@ function render(){
   ${destinoTxt(c,f)}<div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>
   <div class="acts"><button class="btn ok sm" data-a="ap" data-id="${esc(c.id)}">Aprovar</button><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join("")
   :'<div class="card sub">Nenhum registro pendente.</div>'}
+
+function renderPub(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value;
+ const l=TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st));
+ $("pubList").innerHTML=l.length?l.map(c=>{const f=Math.min(5,Math.max(1,c.fase|0||1)),o=c.status=="oculto";
+  return `<div class="card it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${f} · ${FASES[f]}</span></div>
+  <div class="tags"><span class="tg">${esc(c.abrangencia)}</span><span class="tg">${esc(CARRN[c.carreira]||c.carreira)}</span>${o?'<span class="tg" style="color:#ff8a8a">oculto</span>':'<span class="tg" style="color:var(--ok)">no ar</span>'}</div>
+  <div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>
+  <div class="acts"><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn ok sm" data-a="${o?"sh":"hd"}" data-id="${esc(c.id)}">${o?"Reexibir":"Ocultar"}</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join(""):'<div class="card sub">Nenhum concurso encontrado.</div>'}
+$("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
+["qBusca","qAbr","qSta"].forEach(i=>$(i).addEventListener("input",renderPub));
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t=="tri";
+ document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
+ $("fila").classList.toggle("hide",!t);$("pubPane").classList.toggle("hide",t);
+ $("tTitle").textContent=t?"Triagem":"Publicados";$("tSub").textContent=t?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos"});
 
 /* ---------- Aprovação: atualiza o registro já publicado (mantém o id e o histórico) ---------- */
 const norm=s=>String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," ");
@@ -183,21 +203,26 @@ async function aprovarConcurso(c){
  return db.from("concursos").delete().eq("id",c.id)}
 
 $("fila").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;
- const id=b.dataset.id,c=FILA.find(x=>String(x.id)==id);if(!c)return;
+ const id=b.dataset.id,c=FILA.find(x=>String(x.id)==id)||TODOS.find(x=>String(x.id)==id);if(!c)return;
  if(b.dataset.a=="ed")return abrir(c);
  if(b.dataset.a=="ap"){b.disabled=true;
   const r=await aprovarConcurso(c);
   if(r&&r.error){b.disabled=false;return flash($("mApp"),"Erro ao aprovar: "+r.error.message)}
   b.disabled=false;return carregar()}
- if(b.dataset.a=="rm"){if(!confirm("Excluir definitivamente \""+c.orgao+"\"?"))return;
+ if(b.dataset.a=="hd"||b.dataset.a=="sh"){const oc=b.dataset.a=="hd";
+  if(oc&&!confirm("Ocultar \""+c.orgao+"\" do site? Os dados e o histórico são mantidos."))return;
+  const {error}=await db.from("concursos").update({status:oc?"oculto":"publicado",atualizado_em:new Date().toISOString()}).eq("id",id);
+  if(error)return flash($("mApp"),"Erro: "+error.message);return carregar()}
+ if(b.dataset.a=="rm"){if(!confirm("Excluir definitivamente \""+c.orgao+"\"?"+(c.status=="pendente"?"":" O histórico e os acompanhamentos deste concurso também podem ser apagados. Para apenas retirar do site, use Ocultar.")))return;
   const {error}=await db.from("concursos").delete().eq("id",id);
   if(error)return flash($("mApp"),"Erro ao excluir: "+error.message);carregar()}};
+$("pubList").onclick=$("fila").onclick;
 
 /* ---------- Formulário (editar / novo) ---------- */
 function abrir(c){editId=c?c.id:null;
  $("dTitle").textContent=c?"Editar concurso":"Novo concurso";
- $("newOnly").classList.toggle("hide",!!c);$("atBox").classList.toggle("hide",!c);if(c){$("atz").innerHTML=opcoesAtz(c);$("atz").value=c.atualiza_id||""}$("stBox").classList.toggle("hide",!!c);
- $("bSaveApprove").classList.toggle("hide",!c);
+ $("newOnly").classList.toggle("hide",!!c);const pd=!c||c.status!="pendente";$("atBox").classList.toggle("hide",pd);if(c){$("atz").innerHTML=opcoesAtz(c);$("atz").value=c.atualiza_id||""}$("stBox").classList.toggle("hide",!!c);
+ $("bSaveApprove").classList.toggle("hide",pd);
  $("bSave").textContent=c?"Salvar":"Cadastrar";
  $("org").value=c?c.orgao||"":"";$("fas").value=c?Math.min(5,Math.max(1,c.fase|0||1)):1;
  $("prv").value=c?c.previsao_meses||"":"";$("mot").value=c?c.motivo||"":"";
@@ -212,7 +237,9 @@ async function salvar(aprovar){
  const lnk=$("lnk").value.trim();if(!/^https?:\/\//i.test(lnk))return flash($("mDlg"),"O link oficial deve começar com http:// ou https://");
  const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim()||null,link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),atualizado_em:new Date().toISOString()};
  let r;
- if(editId){d.atualiza_id=$("atz").value||null;r=await db.from("concursos").update(d).eq("id",editId);
+ if(editId){const ex=TODOS.find(x=>String(x.id)==String(editId));
+  if(ex){if(+ex.fase!=d.fase&&!confirm("A fase mudou de "+ex.fase+" para "+d.fase+". Quem acompanha este concurso será avisado. Continuar?"))return}
+  else d.atualiza_id=$("atz").value||null;r=await db.from("concursos").update(d).eq("id",editId);
   if(!r.error&&aprovar){const base=FILA.find(x=>String(x.id)==String(editId))||{};r=await aprovarConcurso(Object.assign({},base,d,{id:editId}));if(r&&r.cancelado){$("dlg").close();return carregar()}}}
  else{Object.assign(d,{abrangencia:$("abr").value,carreira:$("car").value,esfera:$("esf").value,status:$("sta").value});r=await db.from("concursos").insert(d)}
  if(r.error)return flash($("mDlg"),"Erro: "+r.error.message);
