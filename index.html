@@ -309,7 +309,7 @@ let tk=null;try{tk=localStorage.getItem("tc_token")}catch(x){}
 if(!tk)return;
 fetch(SUPABASE_URL+"/auth/v1/user",{headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+tk}}).then(r=>r.ok?r.json():Promise.reject()).then(u=>{
 LOGADO=u.email||true;{let pd=null;try{pd=JSON.parse(localStorage.getItem("tc_pend")||"null")}catch(e){}
- const veio=!!t,ir=()=>location.replace("minha-conta.html");
+ let ini=false;try{if(/[?&]inicio=1/.test(location.search))sessionStorage.setItem("tc_home","1");ini=!!sessionStorage.getItem("tc_home")}catch(e){}const veio=!!t||!ini,ir=()=>location.replace("minha-conta.html");
  if(pd)acompanhar(pd).then(r=>{if(r!="erro"){try{localStorage.removeItem("tc_pend")}catch(e){}}if(veio){ir();return}setTimeout(()=>{$("as").innerHTML=msgAcomp(r,pd);$("aviso").scrollIntoView({block:"center"})},50)});else if(veio)ir()}
 const l=$("login");l.textContent="Sair";l.href="#";l.title=u.email||"";l.onclick=e=>{e.preventDefault();try{localStorage.removeItem("tc_token")}catch(x){}location.reload()};
 $("ah").textContent="Você está conectado";$("as").textContent=u.email||"";document.querySelector("#aviso .alert").style.display="none";$("consl").style.display="none";$("atab").style.display="none";
