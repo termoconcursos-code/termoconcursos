@@ -379,7 +379,7 @@ const OF=[["Polícia Federal","PRF","Polícia Penal Federal"],["Institutos Feder
 const out=[];for(const p of [...S.map(x=>x.id),"FEDERAL"])for(let a=0;a<4;a++){const n=p=="FEDERAL"?3:1+Math.floor(R()*2);for(let i=0;i<n;i++){const f=1+Math.floor(Math.pow(R(),1.7)*5),ad=f>=3&&R()<.25?1+Math.floor(R()*2):0;
 out.push({orgao:p=="FEDERAL"?OF[a][i]:OE[a][i]+" ("+p+")",esfera:a==0?"seguranca":"civil",carreira:["seguranca","educacao","tribunais","fiscal"][a],abrangencia:p,fase:f,motivo:MOT[f],adiamentos:ad,link_oficial:"",status:"publicado"})}}
 return out}
-const USAR_DADOS_REAIS=false; // true = lê a tabela "concursos" do Supabase
+const USAR_DADOS_REAIS=true; // true = lê a tabela "concursos" do Supabase
 async function carregar(){
  if(!USAR_DADOS_REAIS){CONC=gerarTeste();loadState="ok"}
  else{const t=document.querySelector(".tst");if(t)t.style.display="none";
