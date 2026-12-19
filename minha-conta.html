@@ -186,7 +186,7 @@ const CAR={seguranca:0,educacao:1,tribunais:2,fiscal:3};
 let TK=null,EM="",LIM=1,PN="Livre";
 const dataBR=d=>{if(!d)return"";const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("pt-BR")};
 const kv=k=>{const r=[["Carreira",AR[k.a]||"—"],["Abrangência",k.uf=="BR"?"Federal":sname(k.uf)||"—"]];if(k.up)r.push(["Última atualização",k.up]);if(k.ad)r.push(["Adiamentos",k.ad]);return r.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")};
-function sair(){try{localStorage.removeItem("tc_token")}catch(x){}location.href="./"}
+function sair(){try{fetch(URL_SB+"/auth/v1/logout",{method:"POST",headers:H(TK),keepalive:true}).catch(()=>{})}catch(x){}try{localStorage.removeItem("tc_token");localStorage.removeItem("tc_rt")}catch(x){}location.href="./"}
 async function salvar(i){const k=K[i];try{const r=await fetch(URL_SB+"/rest/v1/acompanhamentos",{method:"POST",headers:{...H(TK),"Content-Type":"application/json",Prefer:"return=minimal"},body:JSON.stringify({concurso_id:k.id})});if(!r.ok)throw await r.text()}catch(x){MY=MY.filter(y=>y!=i);FLASH=String(x).includes("LIMITE_PLANO")?"Limite do plano atingido. Interrompa um acompanhamento para adicionar outro.":"Não foi possível salvar agora. Tente novamente.";T="x";render()}}
 async function parar(ci){const k=K[ci];if(!k)return;try{const f=k.id?"concurso_id=eq."+encodeURIComponent(k.id):"termo=eq."+encodeURIComponent(k.o);const r=await fetch(URL_SB+"/rest/v1/acompanhamentos?"+f,{method:"DELETE",headers:H(TK)});if(!r.ok)throw 0;MY=MY.filter(x=>x!=ci);SEL=0;T=MY.length?"c":"x";FLASH=""}catch(x){FLASH="Não foi possível interromper agora. Tente novamente."}render()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();const b=e.target.closest("[data-stop]");if(b)parar(+b.dataset.stop)});
@@ -196,7 +196,11 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();c
  if(h){try{localStorage.setItem("tc_token",h)}catch(x){}history.replaceState(null,"",location.pathname)}
  try{TK=localStorage.getItem("tc_token")}catch(x){}
  if(!TK){location.replace("./");return}
- try{const r=await fetch(URL_SB+"/auth/v1/user",{headers:H(TK)});if(!r.ok)throw 0;EM=(await r.json()).email||""}catch(x){try{localStorage.removeItem("tc_token")}catch(y){}location.replace("./");return}
+ try{let r=await fetch(URL_SB+"/auth/v1/user",{headers:H(TK)});
+  if(!r.ok){let rt=null;try{rt=localStorage.getItem("tc_rt")}catch(x){}
+   if(rt){const rr=await fetch(URL_SB+"/auth/v1/token?grant_type=refresh_token",{method:"POST",headers:{"Content-Type":"application/json",apikey:KEY},body:JSON.stringify({refresh_token:rt})});
+    if(rr.ok){const j=await rr.json();TK=j.access_token;try{localStorage.setItem("tc_token",TK);if(j.refresh_token)localStorage.setItem("tc_rt",j.refresh_token)}catch(x){}r=await fetch(URL_SB+"/auth/v1/user",{headers:H(TK)})}}}
+  if(!r.ok)throw 0;EM=(await r.json()).email||""}catch(x){try{localStorage.removeItem("tc_token");localStorage.removeItem("tc_rt")}catch(y){}location.replace("./");return}
  $("av").textContent=(EM[0]||"?").toUpperCase();
  try{
   const g=(p,t)=>fetch(URL_SB+"/rest/v1/"+p,{headers:H(t)});
