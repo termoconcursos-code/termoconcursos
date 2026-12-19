@@ -61,14 +61,14 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 </div>
 
 <div id="vApp" class="hide">
- <div class="hd"><div class="c"><div><h1>Painel Termoconcursos</h1><div class="sub" id="who"></div></div><button class="btn o sm" id="bOut">Sair</button></div></div>
+ <div class="hd"><div class="c"><div><h1>Painel Termoconcursos</h1><div class="sub" id="who"></div></div><div class="acts" style="align-items:center"><span class="tg" id="bEf" role="button" tabindex="0" style="cursor:pointer">Testes: –</span><button class="btn o sm" id="bOut">Sair</button></div></div></div>
  <div class="c">
   <div class="metrics">
    <div class="card"><div class="k">Visitas nos últimos 7 dias</div><div class="n" id="mVis">–</div></div>
    <div class="card"><div class="k">Concursos publicados</div><div class="n" id="mPub">–</div></div>
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
-  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button></div>
+  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button></div>
   <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><button class="btn" id="bNovo">+ Novo Concurso</button></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
@@ -76,6 +76,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select></div>
    <div class="list" id="pubList"></div>
   </div>
+  <div id="tePane" class="hide"><div class="row" style="margin-bottom:16px"><div><h2>Teste robô</h2><div class="sub">Confere páginas, textos, preços, dados, segurança e pagamento. Só lê, não cobra nada.</div></div><div class="acts" style="align-items:center"><span class="sub" id="rbProg"></span><button class="btn" id="rbGo" type="button">Rodar testes</button></div></div><div class="list" id="rbOut"></div></div>
   <div id="pnPane" class="hide"><div class="metrics" id="pnK"></div><div class="list" id="pnG"></div></div>
   <div id="usPane" class="hide"><div class="flt" style="grid-template-columns:1fr auto"><input id="uBusca" placeholder="Buscar por e-mail" aria-label="Buscar por e-mail"><button class="btn o" id="uBt" type="button">Buscar</button></div><div class="list" id="usList"></div></div>
  </div>
@@ -188,10 +189,10 @@ $("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL
 ["qBusca","qAbr","qSta"].forEach(i=>$(i).addEventListener("input",renderPub));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
- [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["usPane","us"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
- $("bar").classList.toggle("hide",t=="pn"||t=="us");flash($("mApp"),"");
+ [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["usPane","us"],["tePane","te"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
+ $("bar").classList.toggle("hide",t=="pn"||t=="us"||t=="te");flash($("mApp"),"");
  $("tTitle").textContent=t=="tri"?"Triagem":"Publicados";$("tSub").textContent=t=="tri"?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos";
- if(t=="pn")painel();if(t=="us")usuarios()});
+ if(t=="pn")painel();if(t=="us")usuarios();if(t=="te")rbInit()});
 
 /* ---------- Aprovação: atualiza o registro já publicado (mantém o id e o histórico) ---------- */
 const norm=s=>String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," ");
@@ -277,6 +278,133 @@ async function salvar(aprovar){
  $("dlg").close();carregar()}
 $("fForm").onsubmit=e=>{e.preventDefault();salvar(false)};
 $("bSaveApprove").onclick=()=>salvar(true);
+</script>
+<script>
+/* ---------- Teste robô: confere o site inteiro e mede a eficácia ---------- */
+const RB={KEY:"tc_robo_hist",cache:{},res:null,rodando:false};
+const RBPAGES=["index.html","minha-conta.html","assinar.html","termos.html","privacidade.html"];
+const RBJS=["index.html","minha-conta.html","assinar.html","admin.html"];
+const RBZERO="00000000-0000-0000-0000-000000000000";
+const rbTests=[];
+const rbT=(g,n,f)=>rbTests.push({g,n,f});
+class RbAviso extends Error{}
+const rbOk=(c,m)=>{if(!c)throw new Error(m)};
+const rbWarn=(c,m)=>{if(!c)throw new RbAviso(m)};
+async function rbPage(f){
+ if(!RB.cache[f]){const r=await fetch(f+"?robo="+Date.now(),{cache:"no-store"});RB.cache[f]={status:r.status,txt:r.ok?await r.text():""}}
+ return RB.cache[f]}
+const rbVisible=h=>h.replace(/<script[\s\S]*?<\/script>/gi,"").replace(/<style[\s\S]*?<\/style>/gi,"");
+const rbRest=(path,opt={})=>fetch(SUPABASE_URL+path,{...opt,headers:{apikey:SUPABASE_KEY,Authorization:"Bearer "+(opt.token||SUPABASE_KEY),"Content-Type":"application/json",...(opt.headers||{})}});
+const rbJson=async r=>{try{return await r.json()}catch(x){return null}};
+let rbPub=null;
+async function rbPubs(){
+ if(!rbPub){const r=await rbRest("/rest/v1/concursos?select=id,orgao,abrangencia,fase,link_oficial,atualizado_em,status&status=eq.publicado&limit=2000");
+  rbPub={status:r.status,rows:await rbJson(r)}}
+ return rbPub}
+const rbTok=async()=>{const {data}=await db.auth.getSession();return data.session&&data.session.access_token};
+
+/* Páginas */
+RBPAGES.concat(["admin.html"]).forEach(f=>{
+ rbT("Páginas",f+" abre sem erro",async()=>{const p=await rbPage(f);rbOk(p.status==200,"HTTP "+p.status);rbOk(p.txt.length>3000,"página curta demais ("+p.txt.length+" caracteres)");rbOk(/<\/html>\s*$/i.test(p.txt.trim()),"HTML termina cortado")});
+ rbT("Páginas",f+" tem ajuste para celular",async()=>{const p=await rbPage(f);rbOk(/name=["']viewport["']/i.test(p.txt),"falta a tag viewport")})});
+RBJS.forEach(f=>rbT("Páginas",f+": JavaScript sem erro de sintaxe",async()=>{
+ const p=await rbPage(f);const bl=[...p.txt.matchAll(/<script(?![^>]*\bsrc=)[^>]*>([\s\S]*?)<\/script>/gi)].map(m=>m[1]);
+ rbOk(bl.length>0,"nenhum script encontrado");
+ bl.forEach((b,i)=>{try{new Function(b)}catch(e){if(e instanceof EvalError)throw new RbAviso("o navegador bloqueou a checagem");throw new Error("bloco "+(i+1)+": "+e.message)}})}));
+RBPAGES.forEach(f=>rbT("Textos",f+" sem textos quebrados",async()=>{
+ const t=rbVisible((await rbPage(f)).txt);const m=t.match(/\bundefined\b|\bNaN\b|\[object |lorem ipsum/i)||t.match(/\bTODO\b/);rbOk(!m,"aparece \""+(m&&m[0])+"\" no texto")}));
+rbT("Páginas","Todos os links internos existem",async()=>{
+ const set=new Set();for(const f of ["index.html","minha-conta.html","assinar.html"]){(await rbPage(f)).txt.replace(/(?:href|location\.href\s*=)\s*=?\s*["']([a-z0-9_-]+\.html)(?:[?#][^"']*)?["']/gi,(_,u)=>set.add(u))}
+ const ruins=[];for(const u of set){const r=await rbPage(u).catch(()=>({status:0}));if(r.status!=200)ruins.push(u+" ("+r.status+")")}
+ rbOk(!ruins.length,"link quebrado: "+ruins.join(", "))});
+rbT("Páginas","Serviços externos respondem (Supabase, Mercado Pago)",async()=>{
+ const urls=["https://sdk.mercadopago.com/js/v2","https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js",SUPABASE_URL+"/rest/v1/"];
+ const ruins=[];for(const u of urls){try{await fetch(u,{mode:"no-cors",cache:"no-store"})}catch(e){ruins.push(u.split("/")[2])}}
+ rbOk(!ruins.length,"sem resposta de: "+ruins.join(", "))});
+["index.html","minha-conta.html","assinar.html"].forEach(f=>rbT("Desempenho",f+" é leve para o 4G",async()=>{
+ const kb=Math.round((await rbPage(f)).txt.length/1024);rbWarn(kb<=400,"pesa "+kb+" KB (imagens embutidas no código). Vale mover os logos para arquivos separados")}));
+
+/* Planos, preços e textos combinados */
+["index.html","minha-conta.html","assinar.html"].forEach(f=>rbT("Planos e preços",f+" mostra R$ 12,90 e R$ 99",async()=>{
+ const t=(await rbPage(f)).txt;rbOk(/12,90/.test(t),"não encontrei R$ 12,90");rbOk(/R\$\s?99\b/.test(t),"não encontrei R$ 99")}));
+rbT("Planos e preços","Preço do Anual por mês (R$ 8,25) bate com R$ 99 ÷ 12",async()=>{rbOk(Math.abs(99/12-8.25)<.005,"conta não fecha");rbOk(/8,25/.test((await rbPage("index.html")).txt),"R$ 8,25 não aparece na página inicial")});
+rbT("Planos e preços","Página inicial não promete WhatsApp \"em breve\"",async()=>{rbOk(!/whatsapp[^<]{0,60}<em>\s*em breve/i.test((await rbPage("index.html")).txt),"ainda existe a promessa de WhatsApp")});
+rbT("Planos e preços","Menu da conta usa \"Meus concursos\"",async()=>{const t=(await rbPage("minha-conta.html")).txt;rbOk(/\["c","Meus concursos"\]/.test(t)&&!/Interromper acompanhamento/.test(t),"textos antigos ainda no ar")});
+rbT("Checkout","assinar.html tem a chave pública do Mercado Pago",async()=>{rbOk(/APP_USR-[0-9a-f-]{20,}/i.test((await rbPage("assinar.html")).txt),"chave APP_USR não encontrada")});
+rbT("Checkout","assinar.html tem Pix, cartão e garantia de 7 dias",async()=>{const t=(await rbPage("assinar.html")).txt;rbOk(/pix/i.test(t),"sem Pix");rbOk(/cart[ãa]o/i.test(t),"sem cartão");rbOk(/7 dias/.test(t),"sem garantia de 7 dias")});
+rbT("Checkout","Botão pós-pagamento leva à aba Explorar",async()=>{const t=(await rbPage("assinar.html")).txt;rbOk(/minha-conta\.html\?pag=1&t=x/.test(t),"botão ainda aponta para o painel")});
+rbT("Checkout","Tela de pagamento sem e-mail gratuito (@gmail)",async()=>{rbWarn(!/@gmail\.com/i.test((await rbPage("assinar.html")).txt),"o suporte usa @gmail.com; passa menos confiança. Troque por e-mail do seu domínio quando puder")});
+rbT("Confiança","Termos e Política citam LGPD e identificam o responsável",async()=>{for(const f of ["termos.html","privacidade.html"]){const t=(await rbPage(f)).txt;rbOk(/LGPD/i.test(t),f+" não cita a LGPD");rbOk(/respons[aá]vel|controlador/i.test(t),f+" não identifica o responsável")}});
+rbT("Confiança","Rodapé da página inicial leva aos Termos e à Política",async()=>{const t=(await rbPage("index.html")).txt;rbOk(/href="termos\.html"/.test(t)&&/href="privacidade\.html"/.test(t),"faltam links no rodapé")});
+
+/* Dados dos concursos, como um visitante enxerga */
+rbT("Dados","Visitante consegue ler os concursos publicados",async()=>{const p=await rbPubs();rbOk(p.status==200,"HTTP "+p.status);rbOk(Array.isArray(p.rows)&&p.rows.length>0,"nenhum concurso publicado")});
+rbT("Dados","Todos têm fase de 1 a 5, órgão e abrangência válida",async()=>{const l=(await rbPubs()).rows||[];const ruins=l.filter(c=>!(c.fase>=1&&c.fase<=5)||!String(c.orgao||"").trim()||!(c.abrangencia=="FEDERAL"||UFS.includes(c.abrangencia)));rbOk(!ruins.length,ruins.length+" com problema, ex.: "+(ruins[0]&&ruins[0].orgao))});
+rbT("Dados","Todos têm link oficial válido",async()=>{const l=(await rbPubs()).rows||[];const ruins=l.filter(c=>!/^https?:\/\/\S+/i.test(c.link_oficial||""));rbOk(!ruins.length,ruins.length+" sem link, ex.: "+(ruins[0]&&ruins[0].orgao))});
+rbT("Dados","Sem concursos repetidos (órgão + abrangência)",async()=>{const l=(await rbPubs()).rows||[],v={},d=[];l.forEach(c=>{const k=norm(c.orgao)+"|"+c.abrangencia;if(v[k])d.push(c.orgao);v[k]=1});rbOk(!d.length,"repetidos: "+d.slice(0,3).join("; "))});
+rbT("Dados","Há atualização nos últimos 7 dias",async()=>{const l=(await rbPubs()).rows||[];const m=Math.max(0,...l.map(c=>+new Date(c.atualizado_em)||0));rbWarn(Date.now()-m<7*864e5,"a última atualização foi em "+(m?new Date(m).toLocaleDateString("pt-BR"):"data desconhecida"))});
+rbT("Dados","Visitante não enxerga rascunhos nem ocultos",async()=>{const r=await rbRest("/rest/v1/concursos?select=id&status=in.(pendente,oculto)&limit=1");const j=await rbJson(r);rbWarn(!(r.ok&&Array.isArray(j)&&j.length),"visitantes conseguem ler registros pendentes ou ocultos")});
+
+/* Segurança: o que um visitante sem login NÃO pode fazer */
+["perfis","pagamentos_mp","acompanhamentos","visitas"].forEach(t=>rbT("Segurança","Visitante não lê a tabela "+t,async()=>{
+ const r=await rbRest("/rest/v1/"+t+"?select=*&limit=1");const j=await rbJson(r);rbOk(!(r.ok&&Array.isArray(j)&&j.length),"dados de "+t+" estão visíveis sem login!")}));
+[["admin_resumo",{p_dias:7}],["admin_usuarios",{p_busca:null}],["admin_plano",{p_user:RBZERO,p_plano:"livre",p_ate:null}],["admin_excluir_usuario",{p_user:RBZERO}]].forEach(([fn,body])=>rbT("Segurança","Visitante não executa "+fn,async()=>{
+ const r=await rbRest("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(body)});rbOk(r.status>=400,"a função respondeu HTTP "+r.status+" sem login!")}));
+
+/* Funções do Supabase (pagamento) */
+rbT("Pagamento","pagar: recusa quem não está logado",async()=>{const r=await rbRest("/functions/v1/pagar",{method:"POST",body:JSON.stringify({plano:"mensal"})});rbOk(r.status==401,"esperado 401, veio "+r.status)});
+rbT("Pagamento","pagar: recusa plano inexistente (logado)",async()=>{const r=await rbRest("/functions/v1/pagar",{method:"POST",token:await rbTok(),body:JSON.stringify({plano:"teste"})});const j=await rbJson(r);rbOk(r.status==400&&j&&j.erro=="dados_invalidos","esperado 400 dados_invalidos, veio "+r.status+" "+JSON.stringify(j))});
+rbT("Pagamento","pagar: recusa método de pagamento inválido (sem cobrar)",async()=>{const r=await rbRest("/functions/v1/pagar",{method:"POST",token:await rbTok(),body:JSON.stringify({plano:"mensal",formData:{payment_method_id:"visa"}})});const j=await rbJson(r);rbOk(r.status==400&&j&&j.erro=="metodo_invalido","esperado 400 metodo_invalido, veio "+r.status+" "+JSON.stringify(j))});
+rbT("Pagamento","pagar: o Mercado Pago está configurado",async()=>{const r=await rbRest("/functions/v1/pagar",{method:"POST",token:await rbTok(),body:JSON.stringify({plano:"mensal"})});const j=await rbJson(r);rbOk(!(j&&j.erro=="mp_nao_configurado"),"falta o MP_ACCESS_TOKEN nos segredos da função")});
+rbT("Pagamento","webhook-mp está no ar",async()=>{try{await fetch(SUPABASE_URL+"/functions/v1/webhook-mp",{method:"POST",mode:"no-cors",body:"{}"})}catch(e){throw new Error("a função não respondeu")}});
+
+/* Painel administrativo */
+rbT("Painel admin","Sessão de administrador ativa",async()=>{rbOk(await rbTok(),"sem sessão")});
+rbT("Painel admin","admin_resumo devolve os números do painel",async()=>{const {data,error}=await db.rpc("admin_resumo",{p_dias:7});rbOk(!error,error&&error.message);rbOk(data&&typeof data.usuarios=="number","resposta sem o total de usuários")});
+rbT("Painel admin","admin_usuarios lista as contas",async()=>{const {data,error}=await db.rpc("admin_usuarios",{p_busca:null});rbOk(!error,error&&error.message);rbOk(Array.isArray(data),"resposta inesperada")});
+rbT("Painel admin","Fila de triagem carrega",async()=>{const {error}=await db.from("concursos").select("id",{count:"exact",head:true}).eq("status","pendente");rbOk(!error,error&&error.message)});
+rbT("Painel admin","Assinantes pagos têm data de validade",async()=>{const {data,error}=await db.rpc("admin_usuarios",{p_busca:null});rbOk(!error,error&&error.message);const r=(data||[]).filter(u=>u.plano&&u.plano!="livre"&&!u.plano_ate);rbOk(!r.length,r.length+" assinante(s) pago(s) sem validade, ex.: "+(r[0]&&r[0].email))});
+
+/* ---------- execução, relatório e histórico ---------- */
+const rbHist=()=>{try{return JSON.parse(localStorage.getItem(RB.KEY)||"[]")}catch(e){return[]}};
+function rbBadge(r){const b=$("bEf");if(!b)return;if(!r){const h=rbHist()[0];r=h}
+ if(!r){b.textContent="Testes: não rodou";b.style.color="";return}
+ b.textContent="Testes: "+r.pct+"%"+(r.falhas?" · "+r.falhas+" erro(s)":"");b.style.color=r.falhas?"#ff8a8a":"var(--ok)"}
+async function rbRodar(){
+ if(RB.rodando)return;RB.rodando=true;RB.cache={};rbPub=null;$("rbGo").disabled=true;
+ const t0=Date.now(),out=[];let i=0,feitos=0;
+ const worker=async()=>{while(i<rbTests.length){const t=rbTests[i++],s=Date.now();let st="ok",msg="";
+  try{await Promise.race([t.f(),new Promise((_,rj)=>setTimeout(()=>rj(new Error("sem resposta em 15 s")),15000))])}
+  catch(e){if(e instanceof RbAviso){st="aviso";msg=e.message}else{st="erro";msg=String(e&&e.message||e)}}
+  const ms=Date.now()-s;if(st=="ok"&&ms>4000){st="aviso";msg="respondeu lento ("+(ms/1000).toFixed(1)+" s)"}
+  out.push({g:t.g,n:t.n,st,msg,ms});feitos++;$("rbProg").textContent="Rodando… "+feitos+" de "+rbTests.length}};
+ await Promise.all([worker(),worker(),worker(),worker()]);
+ const ok=out.filter(x=>x.st=="ok").length,er=out.filter(x=>x.st=="erro").length,av=out.filter(x=>x.st=="aviso").length;
+ const pct=Math.round((ok+av)/out.length*1000)/10;
+ RB.res={quando:new Date().toISOString(),total:out.length,ok,falhas:er,avisos:av,pct,seg:Math.round((Date.now()-t0)/100)/10,itens:out};
+ const h=rbHist();h.unshift({quando:RB.res.quando,total:out.length,ok,falhas:er,avisos:av,pct,erros:out.filter(x=>x.st=="erro").map(x=>x.n+": "+x.msg).slice(0,8)});
+ try{localStorage.setItem(RB.KEY,JSON.stringify(h.slice(0,20)))}catch(e){}
+ RB.rodando=false;$("rbGo").disabled=false;$("rbProg").textContent="";rbDesenhar();rbBadge(RB.res)}
+function rbDesenhar(){const r=RB.res,h=rbHist();
+ let s="";
+ if(r){const cor=r.falhas?"#ff8a8a":"var(--ok)";
+  s+=`<div class="card"><div class="row"><div><div class="k">Eficácia</div><div class="n" style="font-size:44px;font-weight:700;color:${cor}">${r.pct}%</div></div><div class="sub" style="text-align:right">${r.ok} passaram · ${r.avisos} avisos · ${r.falhas} erros<br>${r.total} testes em ${r.seg} s</div></div>
+  <div style="height:10px;border-radius:99px;background:var(--line);margin-top:12px;overflow:hidden"><i style="display:block;height:100%;width:${r.pct}%;background:${cor}"></i></div></div>`;
+  const ord={erro:0,aviso:1,ok:2},ic={erro:"✗",aviso:"!",ok:"✓"},cl={erro:"#ff8a8a",aviso:"#E0B341",ok:"var(--ok)"};
+  const gr={};r.itens.forEach(x=>(gr[x.g]=gr[x.g]||[]).push(x));
+  s+=Object.keys(gr).map(g=>{const l=gr[g].sort((a,b)=>ord[a.st]-ord[b.st]);const bad=l.filter(x=>x.st!="ok").length;
+   return `<details class="card" ${l.some(x=>x.st=="erro")?"open":""}><summary style="cursor:pointer;font-weight:700">${esc(g)} <span class="sub">· ${l.filter(x=>x.st=="ok").length}/${l.length} sem problema${bad?" · "+bad+" para ver":""}</span></summary>
+   ${l.map(x=>`<div style="display:flex;gap:10px;margin-top:10px"><b style="color:${cl[x.st]};width:14px">${ic[x.st]}</b><div><div>${esc(x.n)}</div>${x.msg?`<div class="sub" style="color:${cl[x.st]}">${esc(x.msg)}</div>`:""}</div></div>`).join("")}</details>`}).join("");
+  s+=`<div class="acts"><button class="btn o sm" id="rbCopy" type="button">Copiar relatório</button></div>`}
+ else s+='<div class="card sub">Clique em "Rodar testes" para conferir o site inteiro. Leva alguns segundos e não cobra nem altera nada.</div>';
+ if(h.length)s+=`<div class="card"><div class="k">Últimas rodadas neste navegador</div>${h.slice(0,10).map(x=>`<div class="row" style="margin-top:8px"><span class="sub">${new Date(x.quando).toLocaleString("pt-BR")}</span><span><b style="color:${x.falhas?"#ff8a8a":"var(--ok)"}">${x.pct}%</b> <span class="sub">· ${x.falhas} erro(s) · ${x.avisos} aviso(s)</span></span></div>${x.falhas&&x.erros?`<div class="sub" style="color:#ff8a8a;font-size:12px">${esc(x.erros.join(" | ")).slice(0,300)}</div>`:""}`).join("")}</div>`;
+ $("rbOut").innerHTML=s;
+ const c=$("rbCopy");if(c)c.onclick=()=>{const q=RB.res;const t="Teste robô TermoConcursos · "+new Date(q.quando).toLocaleString("pt-BR")+"\nEficácia: "+q.pct+"% ("+q.ok+" ok, "+q.avisos+" avisos, "+q.falhas+" erros, "+q.total+" testes)\n\n"+q.itens.filter(x=>x.st!="ok").map(x=>(x.st=="erro"?"ERRO  ":"AVISO ")+"["+x.g+"] "+x.n+" - "+x.msg).join("\n");navigator.clipboard.writeText(t).then(()=>{c.textContent="Copiado!"},()=>{c.textContent="Não consegui copiar"})}}
+function rbInit(){rbDesenhar()}
+$("rbGo").onclick=rbRodar;
+$("bEf").onclick=()=>document.querySelector('.tab[data-t="te"]').click();
+rbBadge();
+
 </script>
 </body>
 </html>
