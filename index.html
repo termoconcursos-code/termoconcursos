@@ -21,7 +21,6 @@ nav a:hover{background:var(--card2)}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif;cursor:pointer}
 .btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)}
 .hero{display:grid;grid-template-columns:1fr 1.1fr;gap:40px;align-items:center;padding:48px 0 32px}
-.eye{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--red)}
 h1{font:700 clamp(34px,5vw,56px)/1.05 Inter,sans-serif;letter-spacing:-.03em;margin:8px 0 14px}
 .lead{color:var(--mute);margin:0 0 20px;max-width:46ch}
 .chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:16px}
@@ -82,7 +81,6 @@ nav{display:none;order:3;flex-basis:100%;flex-direction:column;overflow:visible;
 header.open nav{display:flex}
 nav a{padding:12px 8px;border-top:1px solid var(--line);font-size:16px}
 .hero{gap:14px;padding:18px 0 8px}
-.eye{display:none}
 h1{font-size:26px;line-height:1.12;margin:0 0 8px}
 .lead{font-size:15px;margin:0 0 16px}
 .step{margin:0 0 6px}.step b{width:22px;height:22px;font-size:12px;background:#2A2C34}.step span{font-size:14px;color:var(--mute)}
@@ -172,7 +170,6 @@ dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px 
 <main class="c">
 <div class="hero" id="mapa" data-keep>
  <div>
-  <div class="eye">Termômetro dos concursos públicos</div>
   <h1>Seu próximo concurso pode estar mais perto do que você imagina.</h1>
   <p class="lead">Descubra oportunidades na sua região, acompanhe os próximos editais e antecipe sua preparação.</p>
   <div class="step"><b>1</b><span>Qual carreira você quer conquistar?</span></div><div class="chips" id="areas"></div>
@@ -369,7 +366,8 @@ document.addEventListener("click",e=>{const a=e.target.closest("#mja");if(!a)ret
  LOGADO=u.email||true;
  let pd=null;try{pd=JSON.parse(localStorage.getItem("tc_pend")||"null")}catch(e){}
  if(pd){const r=await acompanhar(pd);if(r!="erro"){try{localStorage.removeItem("tc_pend")}catch(e){}}}
- location.replace("minha-conta.html")
+ let pp=null;try{pp=localStorage.getItem("tc_plano");localStorage.removeItem("tc_plano")}catch(e){}
+ location.replace(pp=="m"||pp=="a"?"assinar.html?p="+pp:"minha-conta.html")
 })();
 function fit(){for(let i=0;i<4;i++){const h=$("map").getBoundingClientRect().height;if(h)document.querySelector(".th").style.width=(h*218/1100)+"px"}}
 addEventListener("resize",fit);
@@ -427,7 +425,7 @@ $("mno").onclick=()=>$("mais").close();
 (function(){const D={m:{v:"R$ 12,90",u:"/mês",e:"Cobrança mensal",c:"Até 5 concursos acompanhados",b:"Quero o Monitor",pl:"m"},a:{v:"R$ 99",u:"/ano",e:"R$ 8,25 por mês",c:"Concursos ilimitados",b:"Quero o Monitor Anual",pl:"a"}};
 function sel(k){const d=D[k];document.querySelectorAll("#per button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p==k));$("pm-v").textContent=d.v;$("pm-u").textContent=d.u;$("pm-e").textContent=d.e;$("pm-c").textContent=d.c;$("pm-b").textContent=d.b;$("pm-b").dataset.pl=d.pl}
 $("per").onclick=e=>{const b=e.target.closest("[data-p]");if(b)sel(b.dataset.p)}})();
-document.querySelectorAll("#planos [data-pl]").forEach(b=>b.onclick=()=>{const k=b.dataset.pl;log(k=="l"?"plivre":k=="a"?"panual":"pmon");try{if(k!="l")localStorage.setItem("tc_plano",JSON.stringify({k:k,t:Date.now()}));else localStorage.removeItem("tc_plano")}catch(x){}setTab("up");$("as").textContent=k=="l"?"Crie sua conta grátis e acompanhe 1 concurso.":k=="a"?"Crie sua conta para assinar o Monitor Anual.":"Crie sua conta para assinar o Monitor.";$("aviso").scrollIntoView({behavior:"smooth",block:"center"})});
+document.querySelectorAll("#planos [data-pl]").forEach(b=>b.onclick=()=>{const k=b.dataset.pl;try{if(k=="m"||k=="a")localStorage.setItem("tc_plano",k);else localStorage.removeItem("tc_plano")}catch(e){}log(k=="l"?"plivre":k=="a"?"panual":"pmon");setTab("up");$("as").textContent=k=="l"?"Crie sua conta grátis e acompanhe 1 concurso.":k=="a"?"Crie sua conta para assinar o Monitor Anual.":"Crie sua conta para assinar o Monitor.";$("aviso").scrollIntoView({behavior:"smooth",block:"center"})});
 $("mn").onclick=()=>{const o=document.querySelector("header").classList.toggle("open");$("mn").setAttribute("aria-expanded",o)};
 document.querySelector("nav").onclick=e=>{if(e.target.closest("a")){document.querySelector("header").classList.remove("open");$("mn").setAttribute("aria-expanded",false)}};
 function gerarTeste(){let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
