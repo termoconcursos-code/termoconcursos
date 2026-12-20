@@ -471,7 +471,7 @@ $("bCancel").onclick=()=>$("dlg").close();
 async function salvar(aprovar){
  if(!$("fForm").reportValidity())return;
  const lnk=$("lnk").value.trim();if(lnk&&!/^https?:\/\//i.test(lnk))return flash($("mDlg"),"O link oficial deve começar com http:// ou https://");
- const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim()||null,link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),cargos:$("cgo").value.trim()||null,remuneracao:$("rem").value.trim()||null,remuneracao_origem:$("rori").value||null,vagas:$("vag").value.trim()||null,banca:$("ban").value.trim()||null,requisitos:$("req").value.trim()||null,inscricoes:$("ins").value.trim()||null,atualizado_em:new Date().toISOString()};
+ const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim(),link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),cargos:$("cgo").value.trim()||null,remuneracao:$("rem").value.trim()||null,remuneracao_origem:$("rori").value||null,vagas:$("vag").value.trim()||null,banca:$("ban").value.trim()||null,requisitos:$("req").value.trim()||null,inscricoes:$("ins").value.trim()||null,atualizado_em:new Date().toISOString()};
  if(d.remuneracao&&!d.remuneracao_origem)return flash($("mDlg"),"Informe a origem da remuneração (edital, último edital ou carreira).");
  if(!d.remuneracao)d.remuneracao_origem=null;
  let r;
