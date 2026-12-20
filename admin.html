@@ -68,7 +68,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Concursos publicados</div><div class="n" id="mPub">–</div></div>
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
-  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button></div>
+  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button><button class="tab" data-t="pd">Pendências</button></div>
   <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><button class="btn" id="bNovo">+ Novo Concurso</button></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
@@ -77,6 +77,15 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="list" id="pubList"></div>
   </div>
   <div id="tePane" class="hide"><div class="row" style="margin-bottom:16px"><div><h2>Teste robô</h2><div class="sub">Confere páginas, textos, preços, dados, segurança e pagamento. Só lê, não cobra nada.</div></div><div class="acts" style="align-items:center"><span class="sub" id="rbProg"></span><button class="btn" id="rbGo" type="button">Rodar testes</button></div></div><div class="list" id="rbOut"></div></div>
+  <div id="pdPane" class="hide"><h2>Pendências da auditoria</h2><div class="sub" style="margin-bottom:12px">Anotado em 19/12/2026. Parecer: pode ir ao ar com ressalvas.</div><div class="list">
+   <div class="it"><b>Alta</b> · Testar o vencimento do plano no banco: colocar plano_ate no passado e tentar acompanhar o 2º concurso. Se passar, o gatilho acomp_limite ignora plano_ate (rodar select pg_get_functiondef(oid) from pg_proc where proname='acomp_limite').</div>
+   <div class="it"><b>Alta</b> · Identificação do fornecedor nos Termos: nome, CPF ou CNPJ e endereço (Decreto 7.962/2013), com rodapé que leve até lá. Pedir revisão jurídica dos Termos e da Política.</div>
+   <div class="it"><b>Média</b> · Teste real de cartão (Mensal R$ 12,90) com reembolso em seguida.</div>
+   <div class="it"><b>Média</b> · Reembolso reenviado pode rebaixar o plano de novo: guardar o estorno já processado. Validar x-signature no webhook.</div>
+   <div class="it"><b>Média</b> · Registrar a versão do consentimento e alinhar a Política ao que o checkout guarda no navegador (CPF em sessionStorage, código Pix em localStorage).</div>
+   <div class="it"><b>Média</b> · Apagar o código de teste do index (gerarTeste, ficha, CURSOS_TESTE) e o index-antigo.html. Criar sitemap.xml e robots.txt.</div>
+   <div class="it"><b>Baixa</b> · Extrair as 4 imagens em base64 para arquivos WebP. Corrigir o contraste dos selos de fase e o foco do campo de busca. Criar e-mail exclusivo do admin. Hospedar o supabase-js ou usar SRI.</div>
+  </div></div>
   <div id="pnPane" class="hide"><div class="metrics" id="pnK"></div><div class="list" id="pnG"></div></div>
   <div id="usPane" class="hide"><div class="flt" style="grid-template-columns:1fr auto"><input id="uBusca" placeholder="Buscar por e-mail" aria-label="Buscar por e-mail"><button class="btn o" id="uBt" type="button">Buscar</button></div><div class="list" id="usList"></div></div>
  </div>
@@ -189,8 +198,8 @@ $("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL
 ["qBusca","qAbr","qSta"].forEach(i=>$(i).addEventListener("input",renderPub));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
- [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["usPane","us"],["tePane","te"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
- $("bar").classList.toggle("hide",t=="pn"||t=="us"||t=="te");flash($("mApp"),"");
+ [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["usPane","us"],["tePane","te"],["pdPane","pd"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
+ $("bar").classList.toggle("hide",t=="pn"||t=="us"||t=="te"||t=="pd");flash($("mApp"),"");
  $("tTitle").textContent=t=="tri"?"Triagem":"Publicados";$("tSub").textContent=t=="tri"?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos";
  if(t=="pn")painel();if(t=="us")usuarios();if(t=="te")rbInit()});
 
