@@ -124,7 +124,6 @@ section{padding:24px 0}h2{font-size:22px}
 .acct{max-width:560px;margin:0 auto;background:var(--card);border:1px solid var(--line);border-radius:20px;padding:28px}
 .acct .seg{margin:0 0 16px}.acct .alert{margin-top:14px}.acct .alert input{flex:1 1 220px}
 @media(max-width:700px){.acct{padding:20px 18px}.hd .btn{margin-left:auto;min-height:40px;padding:0 16px}.mn{margin-left:0}}
-.tst{background:#3B2F00;color:#F2D77A;font:600 12px Inter,sans-serif;text-align:center;padding:6px 10px}
 .src{display:inline-block;margin-top:8px;font-size:12px;color:var(--mute);text-decoration:underline}
 dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:20px;padding:24px;max-width:440px;width:calc(100% - 32px)}dialog::backdrop{background:rgba(0,0,0,.65)}dialog{overflow-x:hidden}dialog *{box-sizing:border-box;max-width:100%}.dm input[type=email],.dm input[type=password]{box-sizing:border-box}.dm{width:100%}
 .ml{list-style:none;margin:14px 0 18px;padding:0;display:flex;flex-direction:column;gap:10px;font-size:15px}.ml li::before{content:"✓";color:#8BCB7E;font-weight:700;margin-right:10px}
@@ -382,18 +381,15 @@ const LIVRE=1;let ORG_MAIS="",ST={},LOG={};try{LOG=JSON.parse(localStorage.getIt
 const LB=[["mais","saiba mais"],["estuda","já estudo"],["comeca","quero começar"],["avise","quero ser avisado"],["parceiro","parceiro"],["plivre","plano livre"],["pmon","plano monitor"],["panual","plano anual"]];
 function log(k){}
 log("_");
-const BANCAS=["Cebraspe","FGV","Vunesp","FCC","IBFC","AOCP"],MAT=[["Língua Portuguesa","Raciocínio Lógico","Direito Penal","Direito Constitucional","Legislação Especial"],["Língua Portuguesa","Pedagogia","Legislação Educacional","Conhecimentos Específicos"],["Língua Portuguesa","Direito Constitucional","Direito Administrativo","Direito Processual"],["Língua Portuguesa","Contabilidade","Direito Tributário","Administração Financeira"]];
-function ficha(c){const h=[...c.orgao].reduce((a,ch)=>(a*31+ch.charCodeAt(0))%1000,7),a=c.esfera=="seguranca"?0:["","educacao","tribunais","fiscal"].indexOf(c.carreira);return{banca:BANCAS[h%6],vagas:50+h%900,sal:"R$ "+(4+h%12)+".000",mat:MAT[a]}}
-const CURSOS={},CURSOS_TESTE=[];const COR=f=>{const x=LV[f];return x.c||x.cor||x.color||"#e30b20"};
-function R(){const c=CONC.find(x=>x.orgao==ORG_MAIS)||{fase:1,orgao:ORG_MAIS,esfera:"seguranca"},f=faseOf(c),F=ficha(c),nx=LV[f+1],ad=parseInt(c.adiamentos,10)||0;
+const CURSOS={};const COR=f=>{const x=LV[f];return x.c||x.cor||x.color||"#e30b20"};
+function R(){const c=CONC.find(x=>x.orgao==ORG_MAIS)||{fase:1,orgao:ORG_MAIS,esfera:"seguranca"},f=faseOf(c),nx=LV[f+1],ad=parseInt(c.adiamentos,10)||0;
  const back=`<button class="bk" data-back="1" type="button">← Voltar</button>`;
- $("dh").innerHTML=`<div class="sub">${USAR_DADOS_REAIS?"Ficha do concurso":"Ficha do concurso · dados fictícios"}</div><h2 style="font-size:21px;margin:4px 0 0">${esc(ORG_MAIS)}</h2>`;
+ $("dh").innerHTML=`<div class="sub">Ficha do concurso</div><h2 style="font-size:21px;margin:4px 0 0">${esc(ORG_MAIS)}</h2>`;
  if(ST.t=="a"||!ST.t){$("db").innerHTML=`<div class="ph"><i style="background:${COR(f)}"></i>${LV[f].n}</div>${nx?`<div class="pn">Próxima etapa: ${nx.n}</div>`:`<div class="pn">Edital publicado</div>`}${ad?`<div class="sub" style="color:#ff8a8a">Adiado ${ad} ${ad==1?"vez":"vezes"}</div>`:""}
- ${USAR_DADOS_REAIS?(""):`<dl class="fc"><dt>Banca</dt><dd>${F.banca}</dd><dt>Vagas</dt><dd>${F.vagas}</dd><dt>Remuneração</dt><dd>${F.sal}</dd><dt>Matérias</dt><dd>${F.mat.join(", ")}</dd></dl>`}
  <div class="pt">Qual é o seu momento?</div><button class="op" data-m="e">Já estudo para este concurso</button><button class="op" data-m="c">Quero começar</button>`}
  else if(ST.t=="e"){$("db").innerHTML=`${back}<div class="rs">Perder um prazo pode custar a sua vaga.</div><div class="sub">Inscrição, isenção e retificações têm data para acabar. ${nx?`Avisamos você assim que passar para <b>${nx.n}</b>, sem precisar conferir o Diário Oficial todo dia.`:"Avisamos você se houver qualquer alteração na situação deste concurso."}</div><button class="btn" data-avise="1" type="button" style="width:100%;margin-top:16px">Quero ser avisado (${LIVRE} concurso grátis)</button><div class="sub" style="margin-top:8px">Grátis para 1 concurso.</div>`}
  else if(ST.t=="conta"){viewConta(ST)}
- else{const L=(CURSOS[ORG_MAIS]||CURSOS_TESTE).filter(x=>x.p&&x.l&&x.v).slice(0,3);
+ else{const L=(CURSOS[ORG_MAIS]||[]).filter(x=>x.p&&x.l&&x.v).slice(0,3);
  $("db").innerHTML=`${back}<div class="rs">Comece antes da concorrência.</div><div class="sub">${f==5?"O edital já foi publicado: confira as matérias e o prazo e comece agora.":`Este concurso está em <b>${LV[f].n}</b> e ainda não tem edital. Quem começa agora chega à prova mais preparado.`}</div>${L.length?`<div class="pt">Cursos indicados</div>${L.map(x=>`<div class="cs"><span class="ad">Publicidade</span><b>${esc(x.n)}</b><div class="cv">${esc(x.v)}<small>PREÇO DE REFERÊNCIA</small></div><small>${esc(x.p)}</small><small>${esc(x.l)}</small><button class="btn ghost" data-p="1" type="button" rel="sponsored">Ver curso</button></div>`).join("")}`:""}<button class="btn" data-avise="1" type="button" style="width:100%;margin-top:16px">Quero ser avisado</button><div class="sub" style="margin-top:8px">Grátis para 1 concurso.</div>`}}
 function viewConta(S2){
  $("dh").innerHTML=`<div class="sub">Falta só um passo</div><h2 style="font-size:21px;margin:4px 0 0">${LOGADO?"Ativando seu aviso":"Crie sua conta grátis para ser avisado"}</h2>`;
@@ -411,7 +407,7 @@ function irConta(){const c=CONC.find(x=>x.orgao==ORG_MAIS);PEND={orgao:ORG_MAIS,
 document.addEventListener("click",e=>{const b=e.target.closest("[data-aviso-busca]");if(!b)return;log("avise");
  const alvo=b.dataset.avisoBusca=="det"?(sel?S.find(x=>x.id==sel).name:"concursos federais"):$("q").value.trim();irAviso("Para ser avisado sobre “"+alvo+"”, informe seu e-mail.",{termo:alvo})});
 // reset: clique fora e Esc devolvem à visão geral do Brasil
-document.addEventListener("click",e=>{if(!sel)return;if(e.target.closest("[data-keep],dialog,header,#sug,.tst"))return;if(!e.target.closest("main"))return;resetVisaoGeral()});
+document.addEventListener("click",e=>{if(!sel)return;if(e.target.closest("[data-keep],dialog,header,#sug"))return;if(!e.target.closest("main"))return;resetVisaoGeral()});
 document.addEventListener("keydown",e=>{if(e.key=="Escape"&&(sel||$("q").value)&&!$("mais").open)resetVisaoGeral()});
 $("det").addEventListener("click",e=>{const b=e.target.closest("[data-more]");if(b){ORG_MAIS=b.dataset.more;ST={t:"a"};log("mais");R();$("mais").showModal()}});
 $("mais").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const d=b.dataset;
@@ -429,19 +425,9 @@ $("per").onclick=e=>{const b=e.target.closest("[data-p]");if(b)sel(b.dataset.p)}
 document.querySelectorAll("#planos [data-pl]").forEach(b=>b.onclick=()=>{const k=b.dataset.pl;try{if(k=="m"||k=="a")localStorage.setItem("tc_plano",k);else localStorage.removeItem("tc_plano")}catch(e){}log(k=="l"?"plivre":k=="a"?"panual":"pmon");setTab("up");$("as").textContent=k=="l"?"Crie sua conta grátis e acompanhe 1 concurso.":k=="a"?"Crie sua conta para assinar o Monitor Anual.":"Crie sua conta para assinar o Monitor.";$("aviso").scrollIntoView({behavior:"smooth",block:"center"})});
 $("mn").onclick=()=>{const o=document.querySelector("header").classList.toggle("open");$("mn").setAttribute("aria-expanded",o)};
 document.querySelector("nav").onclick=e=>{if(e.target.closest("a")){document.querySelector("header").classList.remove("open");$("mn").setAttribute("aria-expanded",false)}};
-function gerarTeste(){let seed=11;const R=()=>(seed=(seed*16807)%2147483647)/2147483647;
-const MOT=["","Nenhum movimento oficial registrado.","Órgão avalia o concurso; ainda sem autorização.","Concurso autorizado; banca ainda não contratada.","Banca contratada; edital previsto para os próximos meses.","Edital publicado; inscrições abertas."];
-const OE=[["Polícia Militar","Polícia Civil","Corpo de Bombeiros"],["Secretaria de Educação (SEDUC)","Magistério estadual","Instituto Federal"],["Tribunal de Justiça","TRE","Ministério Público"],["SEFAZ","Auditor Fiscal","Procuradoria"]];
-const OF=[["Polícia Federal","PRF","Polícia Penal Federal"],["Institutos Federais","Universidades federais","Colégio Pedro II"],["TRF","TRT","TSE e TREs"],["Receita Federal","Auditoria-Fiscal do Trabalho","CGU"]];
-const out=[];for(const p of [...S.map(x=>x.id),"FEDERAL"])for(let a=0;a<4;a++){const n=p=="FEDERAL"?3:1+Math.floor(R()*2);for(let i=0;i<n;i++){const f=1+Math.floor(Math.pow(R(),1.7)*5),ad=f>=3&&R()<.25?1+Math.floor(R()*2):0;
-out.push({orgao:p=="FEDERAL"?OF[a][i]:OE[a][i]+" ("+p+")",esfera:a==0?"seguranca":"civil",carreira:["seguranca","educacao","tribunais","fiscal"][a],abrangencia:p,fase:f,motivo:MOT[f],adiamentos:ad,link_oficial:"",status:"publicado"})}}
-return out}
-const USAR_DADOS_REAIS=true; // true = lê a tabela "concursos" do Supabase
 async function carregar(){
- if(!USAR_DADOS_REAIS){CONC=gerarTeste();loadState="ok"}
- else{const t=document.querySelector(".tst");if(t)t.style.display="none";
-  try{const r=await fetch(SUPABASE_URL+"/rest/v1/concursos?select=id,orgao,esfera,carreira,abrangencia,fase,previsao_meses,motivo,link_oficial,adiamentos&status=eq.publicado&limit=2000",{headers:{apikey:SUPABASE_KEY}});
-   if(!r.ok)throw new Error(r.status);CONC=await r.json();loadState="ok"}catch(e){CONC=[];loadState="error"}}
+ try{const r=await fetch(SUPABASE_URL+"/rest/v1/concursos?select=id,orgao,esfera,carreira,abrangencia,fase,previsao_meses,motivo,link_oficial,adiamentos&status=eq.publicado&limit=2000",{headers:{apikey:SUPABASE_KEY}});
+   if(!r.ok)throw new Error(r.status);CONC=await r.json();loadState="ok"}catch(e){CONC=[];loadState="error"}
  draw();det();hot();mark();renderMini()}
 carregar();
 const MODO_TESTE=false; // passe a false só em produção
