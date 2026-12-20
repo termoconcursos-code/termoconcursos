@@ -197,7 +197,7 @@ dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px 
 <section id="como"><div class="panel how-p"><h2>Como funciona</h2>
 <p class="lead how-lead">Veja o quão perto está o seu concurso. Em 3 passos.</p>
 <div class="how">
- <div class="hs"><div class="rail"><b>1</b></div><div class="hv"><div class="mc"><span class="mchip on">Segurança pública</span><span class="mchip">Educação</span><span class="mchip">Tribunais</span><span class="mchip">Fiscal</span></div></div><div class="ht">Escolha a carreira</div><div class="sub">Defina o seu foco.</div></div>
+ <div class="hs"><div class="rail"><b>1</b></div><div class="hv"><div class="mc"><span class="mchip on">Segurança pública</span><span class="mchip">Educação</span><span class="mchip">Tribunais</span><span class="mchip">Fiscal</span><span class="mchip">Saúde</span></div></div><div class="ht">Escolha a carreira</div><div class="sub">Defina o seu foco.</div></div>
  <div class="hs"><div class="rail"><b>2</b></div><div class="hv col"><div class="msearch">🔎 Minas Gerais</div><svg id="mini" viewBox="0 0 613 660" aria-hidden="true"></svg></div><div class="ht">Toque no estado</div><div class="sub">O termômetro acende.</div></div>
  <div class="hs"><div class="rail"><b>3</b></div><div class="hv"><div class="mres"><div class="mt">Concursos de segurança pública em Minas Gerais</div><span class="lv" id="mlv"></span></div></div><div class="ht">Veja a fase</div><div class="sub">Planeje-se na hora certa.</div></div>
 </div>
@@ -226,13 +226,13 @@ const S=[{"id":"AC","name":"Acre","d":"m 30.7,238 -2.1,-0 0.5,-1.8 -0.2,-0.8 -0.
 const POS=[77.1, 60.1, 43.1, 26.1, 9.1];
 const LV=[{n:"Sem informação",c:"#E3E0D8",d:"#B9B5A9"},{n:"Sem sinal",c:"#8FB6DA",d:"#5E88B0"},{n:"Em estudo",c:"#8BCB7E",d:"#5A9A4E"},{n:"Autorizado",c:"#F2D77A",d:"#C9A93D"},{n:"Edital iminente",c:"#E88B3A",d:"#B5601C"},{n:"Edital publicado",c:"#D8261C",d:"#8A2018"}];
 const BADGE=["#6B6A63","#3F6C94","#3C7A40","#856809","#A9560F","#B3281D"];
-const AREAS=["Segurança pública","Educação","Tribunais","Fiscal"];
+const AREAS=["Segurança pública","Educação","Tribunais","Fiscal","Saúde"];
 const SIT=["Sem informação","Sem sinal de concurso","Órgão avalia o concurso, ainda sem autorização","Concurso autorizado, banca ainda não contratada","Banca contratada, edital em breve","Edital publicado, veja prazos na ficha"];
 let fed=false,LOGADO=false,PEND=null;
 const SUPABASE_URL="https://nvzzhmbxioktgbbmfxzz.supabase.co";
 const SUPABASE_KEY="sb_publishable_9nntTnnWzOX-u5HRdkmZZw_tFiB5RQL";
 // Áreas da interface (índice) -> coluna/valor no banco
-const FILTRO=[{col:"carreira",val:"seguranca"},{col:"carreira",val:"educacao"},{col:"carreira",val:"tribunais"},{col:"carreira",val:"fiscal"}];
+const FILTRO=[{col:"carreira",val:"seguranca"},{col:"carreira",val:"educacao"},{col:"carreira",val:"tribunais"},{col:"carreira",val:"fiscal"},{col:"carreira",val:"saude"}];
 let CONC=[],loadState="loading";
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const safeUrl=u=>{u=String(u||"").trim();return /^https?:\/\//i.test(u)?u:""};
@@ -241,7 +241,7 @@ function listar(local,a){const f=FILTRO[a],L=String(local).toUpperCase();return 
 function nivel(local,a){const l=listar(local,a);return l.length?Math.max(...l.map(faseOf)):1}
 const lvl=(id,a)=>nivel(fed?"FEDERAL":id,a);
 let area=0,sel=null;
-const TIPO=["de segurança pública","de educação","de tribunais","fiscais"];
+const TIPO=["de segurança pública","de educação","de tribunais","fiscais","de saúde"];
 const $=i=>document.getElementById(i);
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function chips(){$("areas").innerHTML=AREAS.map((a,i)=>`<button class="chip" aria-pressed="${i==area}" data-a="${i}">${a}</button>`).join("")}
