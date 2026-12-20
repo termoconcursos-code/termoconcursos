@@ -12,83 +12,107 @@
 <script type="application/ld+json">{"@context":"https://schema.org","@type":"BreadcrumbList","itemListElement":[{"@type":"ListItem","position":1,"name":"TermoConcursos","item":"https://termoconcursos.com.br/"},{"@type":"ListItem","position":2,"name":"Concursos em Pernambuco","item":"https://termoconcursos.com.br/concursos/pernambuco.html"}]}</script>
 <style>
 :root{color-scheme:dark;--bg:#0E0F13;--card:#16171C;--card2:#1C1D23;--ink:#F3F3F5;--mute:#A4A6B0;--line:#2A2C34;--red:#E30B20}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}
-.c{max-width:900px;margin:0 auto;padding:0 20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:84px}a{color:inherit;text-decoration:none}
+.c{max-width:760px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;z-index:5;background:rgba(14,15,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}.hd img{height:48px;display:block}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}.hd img{height:44px;display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif}.btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)}
-h1{font:700 clamp(30px,5vw,46px)/1.1 Inter,sans-serif;letter-spacing:-.03em;margin:32px 0 12px}h2{font:700 22px/1.2 Inter,sans-serif;margin:34px 0 14px}
-.lead{color:var(--mute);margin:0 0 20px}.k{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.box,.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.box p{margin:6px 0 0;color:var(--mute)}.box+.box{margin-top:10px}
-.list{display:grid;gap:12px}.it{display:grid;gap:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.lv{color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}.src{color:var(--mute);text-decoration:underline;font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 16px;min-height:40px;font:600 14px Inter,sans-serif}
-.cta{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--card2)}
-.sub{color:var(--mute);font-size:14px}.foot{margin:48px 0 32px;color:var(--mute);font-size:13px}
+h1{font:700 clamp(28px,5vw,40px)/1.1 Inter,sans-serif;letter-spacing:-.03em;margin:28px 0 14px}h2{font:700 20px/1.2 Inter,sans-serif;margin:28px 0 12px}
+.lead{color:var(--mute);margin:14px 0 18px;font-size:15px}.k{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lv{color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;white-space:nowrap}.lv.big{font-size:17px;padding:6px 18px}
+.hero .btn{width:100%;max-width:340px}
+.box,.it,.fold{background:var(--card);border:1px solid var(--line);border-radius:14px}.box{padding:14px}.box p{margin:6px 0 0;color:var(--mute)}.box+.box{margin-top:10px}
+.list{display:grid;gap:8px}.it summary,.fold>summary{list-style:none;cursor:pointer;min-height:56px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.it summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}.nm{font-weight:700;flex:1 1 180px}
+.bar{display:inline-flex;gap:3px}.bar i{width:14px;height:6px;border-radius:3px;background:#2A2C34;display:block}
+.it summary::after,.fold>summary::after{content:"+";color:var(--mute);font-weight:700;margin-left:auto}.it[open]>summary::after,.fold[open]>summary::after{content:"–"}
+.dt{display:grid;gap:10px;padding:0 14px 14px;font-size:15px}.ac{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.src{color:var(--mute);text-decoration:underline;font-size:14px}
+.fold{margin-top:12px}.fold>summary{font-weight:700}.fold>.box,.fold>.list{margin:0 14px 14px}.fold>.list .it{background:var(--card2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:0 14px;min-height:38px;font:600 14px Inter,sans-serif}
+.sub{color:var(--mute);font-size:13px;margin-top:24px}.foot{margin:24px 0 32px;color:var(--mute);font-size:13px}
+.fix{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(14,15,19,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.fix .btn{width:100%;max-width:560px;margin:0 auto;display:flex}
+@media(min-width:761px){.fix{display:none}body{padding-bottom:0}}
 </style></head><body>
-<header><div class="c hd"><a href="/"><img src="/logo.png" alt="TermoConcursos" height="48"></a><a class="btn o" href="/#mapa">Ver o mapa</a></div></header>
+<header><div class="c hd"><a href="/"><img src="/logo.png" alt="TermoConcursos" height="44"></a><a class="btn o" href="/#mapa">Ver o mapa</a></div></header>
 <main class="c">
-<h1>Concursos públicos em Pernambuco</h1>
-<p class="lead">Hoje o TermoConcursos acompanha 4 concursos em Pernambuco. Áreas com registros: Segurança pública (1), Educação (1), Tribunais (1), Fiscal (1). O estágio mais avançado é o de PC PE e PM PE (Oficial): edital publicado.</p>
-<div class="box cta"><div><b>Quer ser avisado quando o edital avançar?</b><div class="sub">Crie uma conta gratuita e receba um e-mail a cada mudança de fase.</div></div><a class="btn" href="/#aviso">Criar conta grátis</a></div>
-<section><h2>Concursos de segurança pública em Pernambuco</h2><div class="list"><div class="it"><div class="row"><b>PC PE e PM PE (Oficial)</b><span class="lv" style="background:#C0372B">Edital publicado</span></div>
-<div><div class="k">Situação</div>Edital publicado, inscrições abertas</div>
+<div class="hero"><h1>Concursos públicos em Pernambuco</h1>
+<div class="top"><span class="k">Estágio mais avançado</span><span class="lv big" style="background:#C0372B">Edital publicado</span></div>
+<p class="lead">O TermoConcursos acompanha 4 concursos em Pernambuco (segurança pública: 1, educação: 1, tribunais: 1, fiscal: 1). Toque em um para ver a situação.</p>
+<a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a></div>
+<section><h2>Concursos em Pernambuco</h2><div class="list"><details class="it" data-o="PC PE e PM PE (Oficial)"><summary><span class="nm">PC PE e PM PE (Oficial)</span><span class="lv" style="background:#C0372B">Edital publicado</span><span class="bar" aria-hidden="true"><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Edital publicado, inscrições abertas</div>
 <div><div class="k">O que está acontecendo</div>Editais publicados com seleção em andamento.</div>
 
-<a class="src" href="https://policiacivil.pe.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></section>
-<section><h2>Concursos de educação em Pernambuco</h2><div class="list"><div class="it"><div class="row"><b>SEE PE</b><span class="lv" style="background:#A98616">Autorizado</span></div>
-<div><div class="k">Situação</div>Concurso autorizado, banca ainda não contratada</div>
-<div><div class="k">O que está acontecendo</div>Autorizado para professores da rede estadual.</div>
-
-<a class="src" href="https://educacao.pe.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></section>
-<section><h2>Concursos de tribunais em Pernambuco</h2><div class="list"><div class="it"><div class="row"><b>TJ PE</b><span class="lv" style="background:#C4691F">Edital iminente</span></div>
-<div><div class="k">Situação</div>Banca contratada, edital em breve</div>
-<div><div class="k">O que está acontecendo</div>Banca IBFC definida para Técnico e Analista.</div>
-
-<a class="src" href="https://tjpe.jus.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></section>
-<section><h2>Concursos de fiscal em Pernambuco</h2><div class="list"><div class="it"><div class="row"><b>SEFAZ PE (Auditor Fiscal)</b><span class="lv" style="background:#C4691F">Edital iminente</span></div>
-<div><div class="k">Situação</div>Banca contratada, edital em breve</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://policiacivil.pe.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="SEFAZ PE (Auditor Fiscal)"><summary><span class="nm">SEFAZ PE (Auditor Fiscal)</span><span class="lv" style="background:#C4691F">Edital iminente</span><span class="bar" aria-hidden="true"><i style="background:#C4691F"></i><i style="background:#C4691F"></i><i style="background:#C4691F"></i><i style="background:#C4691F"></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Banca contratada, edital em breve</div>
 <div><div class="k">O que está acontecendo</div>Banca definida (FCC) para vagas de Auditor Fiscal do Tesouro Estadual.</div>
 
-<a class="src" href="https://sefaz.pe.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></section>
-<section><h2>Concursos federais (valem para o país todo)</h2><div class="list"><div class="it"><div class="row"><b>TRFs / STJ / TSE Unificado</b><span class="lv" style="background:#C0372B">Edital publicado</span></div>
-<div><div class="k">Situação</div>Edital publicado, inscrições abertas</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://sefaz.pe.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="TJ PE"><summary><span class="nm">TJ PE</span><span class="lv" style="background:#C4691F">Edital iminente</span><span class="bar" aria-hidden="true"><i style="background:#C4691F"></i><i style="background:#C4691F"></i><i style="background:#C4691F"></i><i style="background:#C4691F"></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Banca contratada, edital em breve</div>
+<div><div class="k">O que está acontecendo</div>Banca IBFC definida para Técnico e Analista.</div>
+
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://tjpe.jus.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="SEE PE"><summary><span class="nm">SEE PE</span><span class="lv" style="background:#A98616">Autorizado</span><span class="bar" aria-hidden="true"><i style="background:#A98616"></i><i style="background:#A98616"></i><i style="background:#A98616"></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Concurso autorizado, banca ainda não contratada</div>
+<div><div class="k">O que está acontecendo</div>Autorizado para professores da rede estadual.</div>
+
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://educacao.pe.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details></div></section>
+<details class="fold"><summary>Concursos federais (valem para o país todo)</summary><div class="list"><details class="it" data-o="TRFs / STJ / TSE Unificado"><summary><span class="nm">TRFs / STJ / TSE Unificado</span><span class="lv" style="background:#C0372B">Edital publicado</span><span class="bar" aria-hidden="true"><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Edital publicado, inscrições abertas</div>
 <div><div class="k">O que está acontecendo</div>Editais federais em andamento e etapas recentes nas regiões.</div>
 
-<a class="src" href="https://cjf.jus.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>Institutos e Universidades Federais</b><span class="lv" style="background:#C0372B">Edital publicado</span></div>
-<div><div class="k">Situação</div>Edital publicado, inscrições abertas</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://cjf.jus.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="Institutos e Universidades Federais"><summary><span class="nm">Institutos e Universidades Federais</span><span class="lv" style="background:#C0372B">Edital publicado</span><span class="bar" aria-hidden="true"><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i><i style="background:#C0372B"></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Edital publicado, inscrições abertas</div>
 <div><div class="k">O que está acontecendo</div>Editais contínuos para docentes e técnicos administrativos.</div>
 
-<a class="src" href="https://www.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>Receita Federal / CGU / TCU</b><span class="lv" style="background:#4E9A52">Em estudo</span></div>
-<div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://www.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="Receita Federal / CGU / TCU"><summary><span class="nm">Receita Federal / CGU / TCU</span><span class="lv" style="background:#4E9A52">Em estudo</span><span class="bar" aria-hidden="true"><i style="background:#4E9A52"></i><i style="background:#4E9A52"></i><i></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
 <div><div class="k">O que está acontecendo</div>Pedidos enviados ao MGI e monitoramento de vagas para recomposição de quadro em 2027.</div>
 
-<a class="src" href="https://www.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>PF / PRF / Polícia Penal Federal</b><span class="lv" style="background:#4E9A52">Em estudo</span></div>
-<div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://www.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="PF / PRF / Polícia Penal Federal"><summary><span class="nm">PF / PRF / Polícia Penal Federal</span><span class="lv" style="background:#4E9A52">Em estudo</span><span class="bar" aria-hidden="true"><i style="background:#4E9A52"></i><i style="background:#4E9A52"></i><i></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
 <div><div class="k">O que está acontecendo</div>MP nº 1.405 cria 2.100 novos cargos; aguardando aval do MGI e orçamento 2027.</div>
 
-<a class="src" href="https://www.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>Tribunal de Justiça — Juiz leigo</b><span class="lv" style="background:#4E9A52">Em estudo</span></div>
-<div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://www.gov.br" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="Tribunal de Justiça — Juiz leigo"><summary><span class="nm">Tribunal de Justiça — Juiz leigo</span><span class="lv" style="background:#4E9A52">Em estudo</span><span class="bar" aria-hidden="true"><i style="background:#4E9A52"></i><i style="background:#4E9A52"></i><i></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
 <div><div class="k">O que está acontecendo</div>TJAM homologa o resultado final do processo seletivo para juiz leigo</div>
 
-<a class="src" href="https://news.google.com/rss/articles/CBMiugFBVV95cUxQeU5nSGtoMzM2UkF4Ni15eXZiaENIWHBJQ19Eb0pBSF9kazFoelQ1SzNsb0RoLUl5bVplMXV5WmtwQ0lacl9iNFN1R3c3UmlCUkMtRzRka3owajU0cllwUEpzeFhXdVNkR1hjaVhpSjNDMjJiTTJQS1Rnb1BzMHRRcTd1d3k2SVdUM01LclRub1ZHUVh3MmRQSThfWFNzeDh3MTFqQlpPd3R4WFh1NXI0c3JENXF2TFJGZXc?oc=5" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>teste</b><span class="lv" style="background:#4E9A52">Em estudo</span></div>
-<div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://news.google.com/rss/articles/CBMiugFBVV95cUxQeU5nSGtoMzM2UkF4Ni15eXZiaENIWHBJQ19Eb0pBSF9kazFoelQ1SzNsb0RoLUl5bVplMXV5WmtwQ0lacl9iNFN1R3c3UmlCUkMtRzRka3owajU0cllwUEpzeFhXdVNkR1hjaVhpSjNDMjJiTTJQS1Rnb1BzMHRRcTd1d3k2SVdUM01LclRub1ZHUVh3MmRQSThfWFNzeDh3MTFqQlpPd3R4WFh1NXI0c3JENXF2TFJGZXc?oc=5" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="teste"><summary><span class="nm">teste</span><span class="lv" style="background:#4E9A52">Em estudo</span><span class="bar" aria-hidden="true"><i style="background:#4E9A52"></i><i style="background:#4E9A52"></i><i></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
 <div><div class="k">O que está acontecendo</div>Registro de teste do radar</div>
 
-<a class="src" href="https://example.com" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>TJES - ES abre processo seletivo para o cargo de juiz leigo</b><span class="lv" style="background:#4E9A52">Em estudo</span></div>
-<div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://example.com" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="TJES - ES abre processo seletivo para o cargo de juiz leigo"><summary><span class="nm">TJES - ES abre processo seletivo para o cargo de juiz leigo</span><span class="lv" style="background:#4E9A52">Em estudo</span><span class="bar" aria-hidden="true"><i style="background:#4E9A52"></i><i style="background:#4E9A52"></i><i></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
 <div><div class="k">O que está acontecendo</div>TJES - ES abre processo seletivo para o cargo de juiz leigo</div>
 
-<a class="src" href="https://news.google.com/rss/articles/CBMinwFBVV95cUxNN3hwMnlkMzk4S2NzVnh3c2pzRkRHYWhuYU9iU0o5MnZGZkpuaU9HNFc3bUhkUWN6S1E5SkxscXl6NXpwUVFUUFRQNXpVTHdncTFIQ1RfemVHaGlSa0owMmg4dWg1b3RvbGtaNUJBUVdEUlNERTk3dXFsQ01IVllqNGhycFI4MWZud0kxNU1RM2tzWjUwTVJ4cXRGS3FDU1k?oc=5" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div><div class="it"><div class="row"><b>TJES abre processo seletivo para cadastro de reserva de juiz leigo</b><span class="lv" style="background:#4E9A52">Em estudo</span></div>
-<div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://news.google.com/rss/articles/CBMinwFBVV95cUxNN3hwMnlkMzk4S2NzVnh3c2pzRkRHYWhuYU9iU0o5MnZGZkpuaU9HNFc3bUhkUWN6S1E5SkxscXl6NXpwUVFUUFRQNXpVTHdncTFIQ1RfemVHaGlSa0owMmg4dWg1b3RvbGtaNUJBUVdEUlNERTk3dXFsQ01IVllqNGhycFI4MWZud0kxNU1RM2tzWjUwTVJ4cXRGS3FDU1k?oc=5" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details><details class="it" data-o="TJES abre processo seletivo para cadastro de reserva de juiz leigo"><summary><span class="nm">TJES abre processo seletivo para cadastro de reserva de juiz leigo</span><span class="lv" style="background:#4E9A52">Em estudo</span><span class="bar" aria-hidden="true"><i style="background:#4E9A52"></i><i style="background:#4E9A52"></i><i></i><i></i><i></i></span></summary>
+<div class="dt"><div><div class="k">Situação</div>Órgão avalia o concurso, ainda sem autorização</div>
 <div><div class="k">O que está acontecendo</div>TJES abre processo seletivo para cadastro de reserva de juiz leigo</div>
 
-<a class="src" href="https://news.google.com/rss/articles/CBMingFBVV95cUxNVmJnRTdNWjQ4TGRJWjdDWC15UnExSEpTeE1XZVh6M0ktc285SktvNlY3a2p2T1AtcnV0RE5SekFXN1dCeThTeGNhTk9EcElackNWVnc0WkNxWlRNVUpXR29VLTlBSU1EZDlkcS1YY3lxektmOWRQb0wzWlY0V1FBVHM4V2NMVFUtWklkQWpaVUJGOWoyOUtFTnUtcFNadw?oc=5" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></section>
-<section><h2>Perguntas frequentes</h2>
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a><a class="src" href="https://news.google.com/rss/articles/CBMingFBVV95cUxNVmJnRTdNWjQ4TGRJWjdDWC15UnExSEpTeE1XZVh6M0ktc285SktvNlY3a2p2T1AtcnV0RE5SekFXN1dCeThTeGNhTk9EcElackNWVnc0WkNxWlRNVUpXR29VLTlBSU1EZDlkcS1YY3lxektmOWRQb0wzWlY0V1FBVHM4V2NMVFUtWklkQWpaVUJGOWoyOUtFTnUtcFNadw?oc=5" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></div></div></details></div></details>
+<details class="fold"><summary>Perguntas frequentes</summary>
 <div class="box"><b>Qual o concurso mais próximo de sair em Pernambuco?</b><p>Pelos dados que acompanhamos, é o de PC PE e PM PE (Oficial), na fase “Edital publicado”.</p></div>
 <div class="box"><b>O que significa cada cor do termômetro?</b><p>Sem sinal, Em estudo, Autorizado, Edital iminente e Edital publicado. Quanto mais quente a cor, mais perto o concurso está de abrir inscrições.</p></div>
-<div class="box"><b>Como sou avisado quando o edital avançar?</b><p>Crie uma conta gratuita, escolha o concurso que quer acompanhar e receba um e-mail quando a fase mudar.</p></div></section>
-<section><h2>Concursos em outros estados</h2><div class="chips"><a class="chip" href="/concursos/acre.html">Acre</a><a class="chip" href="/concursos/alagoas.html">Alagoas</a><a class="chip" href="/concursos/amapa.html">Amapá</a><a class="chip" href="/concursos/amazonas.html">Amazonas</a><a class="chip" href="/concursos/bahia.html">Bahia</a><a class="chip" href="/concursos/ceara.html">Ceará</a><a class="chip" href="/concursos/distrito-federal.html">Distrito Federal</a><a class="chip" href="/concursos/espirito-santo.html">Espírito Santo</a><a class="chip" href="/concursos/goias.html">Goiás</a><a class="chip" href="/concursos/maranhao.html">Maranhão</a><a class="chip" href="/concursos/mato-grosso.html">Mato Grosso</a><a class="chip" href="/concursos/mato-grosso-do-sul.html">Mato Grosso do Sul</a><a class="chip" href="/concursos/minas-gerais.html">Minas Gerais</a><a class="chip" href="/concursos/para.html">Pará</a><a class="chip" href="/concursos/paraiba.html">Paraíba</a><a class="chip" href="/concursos/parana.html">Paraná</a><a class="chip" href="/concursos/piaui.html">Piauí</a><a class="chip" href="/concursos/rio-de-janeiro.html">Rio de Janeiro</a><a class="chip" href="/concursos/rio-grande-do-norte.html">Rio Grande do Norte</a><a class="chip" href="/concursos/rio-grande-do-sul.html">Rio Grande do Sul</a><a class="chip" href="/concursos/rondonia.html">Rondônia</a><a class="chip" href="/concursos/roraima.html">Roraima</a><a class="chip" href="/concursos/santa-catarina.html">Santa Catarina</a><a class="chip" href="/concursos/sao-paulo.html">São Paulo</a><a class="chip" href="/concursos/sergipe.html">Sergipe</a><a class="chip" href="/concursos/tocantins.html">Tocantins</a></div></section>
-<div class="sub" style="margin-top:24px">O termômetro reflete o andamento oficial registrado até aqui e não garante a publicação do edital. Dados atualizados em 20/12/2026.</div>
+<div class="box"><b>Como sou avisado quando o edital avançar?</b><p>Crie uma conta gratuita, escolha o concurso que quer acompanhar e receba um e-mail quando a fase mudar.</p></div></details>
+<details class="fold"><summary>Concursos em outros estados</summary><div class="chips"><a class="chip" href="/concursos/acre.html">Acre</a><a class="chip" href="/concursos/alagoas.html">Alagoas</a><a class="chip" href="/concursos/amapa.html">Amapá</a><a class="chip" href="/concursos/amazonas.html">Amazonas</a><a class="chip" href="/concursos/bahia.html">Bahia</a><a class="chip" href="/concursos/ceara.html">Ceará</a><a class="chip" href="/concursos/distrito-federal.html">Distrito Federal</a><a class="chip" href="/concursos/espirito-santo.html">Espírito Santo</a><a class="chip" href="/concursos/goias.html">Goiás</a><a class="chip" href="/concursos/maranhao.html">Maranhão</a><a class="chip" href="/concursos/mato-grosso.html">Mato Grosso</a><a class="chip" href="/concursos/mato-grosso-do-sul.html">Mato Grosso do Sul</a><a class="chip" href="/concursos/minas-gerais.html">Minas Gerais</a><a class="chip" href="/concursos/para.html">Pará</a><a class="chip" href="/concursos/paraiba.html">Paraíba</a><a class="chip" href="/concursos/parana.html">Paraná</a><a class="chip" href="/concursos/piaui.html">Piauí</a><a class="chip" href="/concursos/rio-de-janeiro.html">Rio de Janeiro</a><a class="chip" href="/concursos/rio-grande-do-norte.html">Rio Grande do Norte</a><a class="chip" href="/concursos/rio-grande-do-sul.html">Rio Grande do Sul</a><a class="chip" href="/concursos/rondonia.html">Rondônia</a><a class="chip" href="/concursos/roraima.html">Roraima</a><a class="chip" href="/concursos/santa-catarina.html">Santa Catarina</a><a class="chip" href="/concursos/sao-paulo.html">São Paulo</a><a class="chip" href="/concursos/sergipe.html">Sergipe</a><a class="chip" href="/concursos/tocantins.html">Tocantins</a></div></details>
+<div class="sub">O termômetro reflete o andamento oficial registrado até aqui e não garante a publicação do edital. Dados atualizados em 20/12/2026.</div>
 <div class="foot">© 2026 TermoConcursos. Portal informativo independente; as informações vêm de fontes públicas oficiais. · <a href="/termos.html" style="text-decoration:underline">Termos de Uso</a> · <a href="/privacidade.html" style="text-decoration:underline">Política de Privacidade</a></div>
-</main></body></html>
+</main>
+<div class="fix"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado grátis</a></div>
+<script>
+(()=>{const U="https://nvzzhmbxioktgbbmfxzz.supabase.co",K="sb_publishable_9nntTnnWzOX-u5HRdkmZZw_tFiB5RQL",UF="PE";
+const off=()=>{try{return navigator.webdriver||localStorage.getItem("tc_eu")=="1"}catch(e){return true}};
+const sid=()=>{try{let i=sessionStorage.getItem("tc_s");if(!i){i=crypto.randomUUID();sessionStorage.setItem("tc_s",i)}return i}catch(e){return null}};
+const dev=()=>innerWidth<=760?"mobile":"desktop";
+const org=()=>{try{const u=new URLSearchParams(location.search).get("utm_source");if(u)return u.slice(0,40).toLowerCase();if(!document.referrer)return"direto";const h=new URL(document.referrer).hostname.replace(/^www\./,"");return h===location.hostname.replace(/^www\./,"")?"interno":h.slice(0,60)}catch(e){return"direto"}};
+const uma={};
+function ev(t,v,x,un){if(off())return;const s=sid();if(!s)return;if(un){const k=t+"|"+(v||"");if(uma[k])return;uma[k]=1}
+try{fetch(U+"/rest/v1/rpc/registrar_evento",{method:"POST",keepalive:true,headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_sessao:s,p_tipo:t,p_valor:v?String(v).slice(0,80):null,p_extra:x||null,p_dispositivo:dev(),p_origem:org()})}).catch(()=>{})}catch(e){}}
+setTimeout(()=>ev("visita",null,{pg:"estado",uf:UF},true),900);
+setInterval(()=>{if(!document.hidden)ev("ping")},60000);
+let total=0;setInterval(()=>{if(!document.hidden)total++},1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden||total<3)return;ev("tempo",null,{s:total,sec:{}});total=0});
+document.addEventListener("toggle",x=>{const d=x.target;if(d.open&&d.dataset&&d.dataset.o)ev("mais",d.dataset.o,null,true)},true);
+document.addEventListener("click",x=>{if(x.target.closest("[data-av]"))ev("avise",UF,null,true)});
+})();
+</script>
+</body></html>
