@@ -25,7 +25,7 @@ function slug(s) { return s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toL
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 const urlOk = (u) => { u = String(u || "").trim(); return /^https?:\/\//i.test(u) ? u : ""; };
 
-const AREAS = [["seguranca", "Segurança pública"], ["educacao", "Educação"], ["tribunais", "Tribunais"], ["fiscal", "Fiscal"]];
+const AREAS = [["seguranca", "Segurança pública"], ["educacao", "Educação"], ["tribunais", "Tribunais"], ["fiscal", "Fiscal"], ["saude", "Saúde"]];
 const NOME_FASE = ["Sem informação", "Sem sinal", "Em estudo", "Autorizado", "Edital iminente", "Edital publicado"];
 const SIT = ["Sem informação", "Sem sinal de concurso", "Órgão avalia o concurso, ainda sem autorização", "Concurso autorizado, banca ainda não contratada", "Banca contratada, edital em breve", "Edital publicado, inscrições abertas"];
 const COR = ["#6B6A63", "#3F6C94", "#3C7A40", "#856809", "#A9560F", "#B3281D"]; // tons escuros: texto branco legível (contraste AA)
