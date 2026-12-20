@@ -244,7 +244,7 @@ const TIPO=["de segurança pública","de educação","de tribunais","fiscais"];
 const $=i=>document.getElementById(i);
 const norm=s=>s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 function chips(){$("areas").innerHTML=AREAS.map((a,i)=>`<button class="chip" aria-pressed="${i==area}" data-a="${i}">${a}</button>`).join("")}
-$("areas").onclick=e=>{const b=e.target.closest("[data-a]");if(b){area=+b.dataset.a;chips();draw();det();hot();mark()}};
+$("areas").onclick=e=>{const b=e.target.closest("[data-a]");if(b){area=+b.dataset.a;TCA.ev("area",AREAS[area]);chips();draw();det();hot();mark()}};
 function draw(){
  let h="<defs>"+S.map(s=>`<path id="p${s.id}" d="${s.d}"/>`).join("")+"</defs>";
  const order=S.filter(s=>s.id!=sel).concat(S.filter(s=>s.id==sel));
@@ -255,13 +255,13 @@ function draw(){
 $("map").onclick=e=>{const g=e.target.closest("[data-id]");if(g&&g.dataset.id!=sel)pick(g.dataset.id);else if(sel)clearSel()};
 function labs(){$("tube").innerHTML=[5,4,3,2,1].map(l=>{const t=POS[l-1]-8.5,b=Math.min(POS[l-1]+8.5,83);return `<div class="bd" data-l="${l}" style="top:${t}%;height:${b-t}%;background:${LV[l].c}"></div>`}).join("")+'<div class="bulbf" id="bulb"></div>';$("labs").innerHTML=[5,4,3,2,1].map(l=>`<div class="lb" data-l="${l}" style="top:${POS[l-1]}%"><i style="background:${LV[l].c}"></i>${LV[l].n}</div>`).join("")+'<div id="mk"></div>'}
 function mark(){const on=!!(sel||fed),l=on?lvl(sel,area):-1;document.querySelectorAll(".lb").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));document.querySelectorAll(".bd").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));const th=document.querySelector(".th");th.classList.toggle("has",on);$("tube").classList.toggle("has",on);$("bulb").classList.toggle("on",l==5);const hl=$("hl");if(l>0){const t=POS[l-1]-8.5,b=Math.min(POS[l-1]+8.5,83);hl.style.top=t+"%";hl.style.height=(b-t)+"%";th.style.setProperty("--g",LV[l].c)}th.classList.toggle("has",l>0);const m=$("mk");if(l>0){m.style.display="block";m.style.top=POS[l-1]+"%"}else m.style.display="none";$("cap").textContent="Concursos "+TIPO[area]+" · "+(sel?S.find(s=>s.id==sel).name:fed?"âmbito federal":"visão do Brasil")}
-function pick(id){if(fed)setFed(false);sel=id;draw();det();mark();$("q").value=S.find(s=>s.id==id).name;$("sug").style.display="none";vazioBusca("")}
-function vazioBusca(t){const el=$("vazio");if(!t){el.hidden=true;el.innerHTML="";return}
+function pick(id){TCA.ev("estado",id);if(fed)setFed(false);sel=id;draw();det();mark();$("q").value=S.find(s=>s.id==id).name;$("sug").style.display="none";vazioBusca("")}
+function vazioBusca(t){clearTimeout(window._tcv);if(t)window._tcv=setTimeout(()=>TCA.ev("busca_vazia",t),1500);const el=$("vazio");if(!t){el.hidden=true;el.innerHTML="";return}
 el.hidden=false;el.innerHTML=`<div class="vz"><b>Não encontramos “${esc(t)}” no mapa.</b><p class="sub">Ainda não vemos sinal de concurso para essa busca, mas isso pode mudar. Deixe seu e-mail e avisamos se surgir novidade.</p><button class="btn" type="button" data-aviso-busca="1">Quero ser avisado</button></div>`}
 function clearSel(keepInput){sel=null;draw();det();mark();if(!keepInput)$("q").value="";$("sug").style.display="none";vazioBusca("")}
 const resetVisaoGeral=()=>clearSel();
 $("q").oninput=e=>{if(sel&&e.target.value!==S.find(s=>s.id==sel).name)clearSel(true);const v=norm(e.target.value.trim());const r=v?S.filter(s=>norm(s.name).includes(v)||norm(s.id)==v).slice(0,5):[];
- const b=$("sug");b.style.display=r.length?"block":"none";b.innerHTML=r.map(s=>`<button data-p="${s.id}"><span>${s.name}</span><span class="sub">${s.id}</span></button>`).join("");vazioBusca(v&&!r.length?e.target.value.trim():"")};
+ clearTimeout(window._tcb);if(v&&r.length)window._tcb=setTimeout(()=>TCA.ev("busca",v),1500);const b=$("sug");b.style.display=r.length?"block":"none";b.innerHTML=r.map(s=>`<button data-p="${s.id}"><span>${s.name}</span><span class="sub">${s.id}</span></button>`).join("");vazioBusca(v&&!r.length?e.target.value.trim():"")};
 $("q").onkeydown=e=>{if(e.key=="Enter"){const f=$("sug").querySelector("[data-p]");if(f)pick(f.dataset.p)}};
 $("sug").onclick=e=>{const b=e.target.closest("[data-p]");if(b)pick(b.dataset.p)};
 function cardC(c){const f=faseOf(c),u=safeUrl(c.link_oficial),ad=parseInt(c.adiamentos,10)||0;
@@ -307,7 +307,7 @@ function msgErro(r,j){const c=String(j.error_code||j.code||""),t=String(j.msg||j
  if(c=="weak_password")return"Senha fraca. Use no mínimo 8 caracteres, combinando letras e números.";
  if(c=="signup_disabled")return"O cadastro está temporariamente indisponível.";
  return"Não foi possível concluir a operação. Tente novamente em instantes."}
-const VERSAO_CONSENTIMENTO="2026-12-20"; // mude junto com a "Última atualização" da Política
+const VERSAO_CONSENTIMENTO="2026-12-20.2"; // mude junto com a "Última atualização" da Política
 async function autenticar(up,v,pw,m,b,pw2){
  if(!/^\S+@\S+\.\S+$/.test(v)){m.textContent="Informe um e-mail válido.";return}
  if(up&&pw.length<8){m.textContent="A senha deve ter no mínimo 8 caracteres.";return}
@@ -320,6 +320,7 @@ async function autenticar(up,v,pw,m,b,pw2){
    if(PEND){try{localStorage.setItem("tc_pend",JSON.stringify(PEND))}catch(x){}}
    const r=await fetch(SUPABASE_URL+"/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:hd,body:JSON.stringify({email:v,password:pw,data:{consentimento_lgpd:true,consentimento_em:new Date().toISOString(),consentimento_versao:VERSAO_CONSENTIMENTO}})});
    const j=await r.json().catch(()=>({}));
+   if(r.ok&&!((j.identities&&!j.identities.length)||(j.user&&j.user.identities&&!j.user.identities.length)))TCA.ev("cadastro_ok");
    if(r.ok&&j.access_token){guardarSessao(j);location.reload();return}
    if(r.ok){m.textContent=(j.identities&&!j.identities.length)||(j.user&&j.user.identities&&!j.user.identities.length)?"Este e-mail já possui cadastro. Use Entrar ou redefina sua senha.":"Enviamos uma mensagem de confirmação para "+v+". Abra o e-mail e confirme o cadastro para acessar sua conta. Verifique também a caixa de spam."}
    else m.textContent=msgErro(r,j)
@@ -390,7 +391,29 @@ $("mlv").style.background=BADGE[l];$("mlv").textContent=LV[l].n}
 document.querySelectorAll("[data-fl]").forEach(e=>e.style.background=LV[e.dataset.fl].c);
 const LIVRE=1;let ORG_MAIS="",ST={},LOG={};try{LOG=JSON.parse(localStorage.getItem("tc_teste_log3")||"{}")}catch(e){}
 const LB=[["mais","saiba mais"],["estuda","já estudo"],["comeca","quero começar"],["avise","quero ser avisado"],["parceiro","parceiro"],["plivre","plano livre"],["pmon","plano monitor"],["panual","plano anual"]];
-function log(k){}
+/* ---- Métricas anônimas de uso: sem IP, sem e-mail, sem CPF (ver Política de Privacidade) ---- */
+const TCA=(()=>{
+ const off=()=>{try{return MODO_TESTE||navigator.webdriver}catch(e){return true}};
+ const sid=()=>{try{let i=sessionStorage.getItem("tc_s");if(!i){i=crypto.randomUUID();sessionStorage.setItem("tc_s",i)}return i}catch(e){return null}};
+ const dev=()=>innerWidth<=760?"mobile":"desktop";
+ const org=()=>{try{const u=new URLSearchParams(location.search).get("utm_source");if(u)return u.slice(0,40).toLowerCase();if(!document.referrer)return"direto";const h=new URL(document.referrer).hostname.replace(/^www\./,"");return h===location.hostname.replace(/^www\./,"")?"interno":h.slice(0,60)}catch(e){return"direto"}};
+ const uma={};
+ function ev(tipo,valor,extra,unico){
+  if(off())return;const s=sid();if(!s)return;
+  if(unico){const k=tipo+"|"+(valor||"");if(uma[k])return;uma[k]=1}
+  try{fetch(SUPABASE_URL+"/rest/v1/rpc/registrar_evento",{method:"POST",keepalive:true,headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_sessao:s,p_tipo:tipo,p_valor:valor?String(valor).slice(0,80):null,p_extra:extra||null,p_dispositivo:dev(),p_origem:org()})}).catch(()=>{})}catch(e){}}
+ // presença: "estou aqui" a cada 60 s com a aba visível (para o contador de online agora)
+ setInterval(()=>{if(!document.hidden)ev("ping")},60000);
+ // tempo por seção da página
+ const secs={},vis=new Set();let total=0;
+ try{const io=new IntersectionObserver(es=>es.forEach(e=>{e.isIntersecting?vis.add(e.target.id):vis.delete(e.target.id)}),{threshold:.2});
+  addEventListener("load",()=>["mapa","det","alta","como","planos","aviso"].forEach(id=>{const el=document.getElementById(id);if(el)io.observe(el)}))}catch(e){}
+ setInterval(()=>{if(document.hidden)return;total++;vis.forEach(id=>secs[id]=(secs[id]||0)+1)},1000);
+ document.addEventListener("visibilitychange",()=>{if(!document.hidden||total<3)return;
+  ev("tempo",null,{s:total,sec:Object.assign({},secs)});total=0;for(const k in secs)delete secs[k]});
+ return{ev};
+})();
+function log(k){if(k==="_")return;TCA.ev(k,k=="mais"?ORG_MAIS:"")}
 log("_");
 const CURSOS={};const COR=f=>{const x=LV[f];return x.c||x.cor||x.color||"#e30b20"};
 function R(){const c=CONC.find(x=>x.orgao==ORG_MAIS)||{fase:1,orgao:ORG_MAIS,esfera:"seguranca"},f=faseOf(c),nx=LV[f+1],ad=parseInt(c.adiamentos,10)||0;
@@ -444,6 +467,6 @@ carregar();
 const MODO_TESTE=false; // passe a false só em produção
 function registrarVisita(){if(MODO_TESTE||navigator.webdriver)return;let id;
  try{if(sessionStorage.getItem("tc_v"))return;id=sessionStorage.getItem("tc_s")||crypto.randomUUID();sessionStorage.setItem("tc_s",id);sessionStorage.setItem("tc_v","1")}catch(e){return}
- setTimeout(()=>fetch(SUPABASE_URL+"/rest/v1/rpc/registrar_visita",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_path:location.pathname.slice(0,200),p_sessao:id})}).catch(()=>{}),800)}
+ setTimeout(()=>fetch(SUPABASE_URL+"/rest/v1/rpc/registrar_visita",{method:"POST",headers:{apikey:SUPABASE_KEY,"Content-Type":"application/json"},body:JSON.stringify({p_path:location.pathname.slice(0,200),p_sessao:id})}).catch(()=>{}),800);setTimeout(()=>TCA.ev("visita",null,null,true),900)}
 registrarVisita();
 </script></body></html>
