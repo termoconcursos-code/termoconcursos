@@ -127,6 +127,7 @@ details{border-top:1px solid var(--line);padding:12px 0}details:first-of-type{bo
 (async function(){
 const URL_SB="https://nvzzhmbxioktgbbmfxzz.supabase.co",KEY="sb_publishable_9nntTnnWzOX-u5HRdkmZZw_tFiB5RQL",PUBLIC_KEY="APP_USR-d4ddf50d-e8ec-482f-a2ae-49768ded25a7";
 const $=id=>document.getElementById(id),H=tk=>({apikey:KEY,Authorization:"Bearer "+(tk||KEY)});
+function ev(t,v){try{let s=sessionStorage.getItem("tc_s");if(!s){s=crypto.randomUUID();sessionStorage.setItem("tc_s",s)}fetch(URL_SB+"/rest/v1/rpc/registrar_evento",{method:"POST",keepalive:true,headers:{apikey:KEY,"Content-Type":"application/json"},body:JSON.stringify({p_sessao:s,p_tipo:t,p_valor:v||null,p_dispositivo:innerWidth<=760?"mobile":"desktop",p_origem:"interno"})}).catch(()=>{})}catch(e){}}
 const PL={m:{nome:"mensal",t:"Monitor Mensal",v:12.9,p:"R$ 12,90",d:"1 mês de acesso · até 5 concursos acompanhados",s:"Monitor Mensal (até 5 concursos) · R$ 12,90 em pagamento único, sem cobrança automática.",ok:"até 5 concursos",troca:"Trocar para o Anual (R$ 99)"},
  a:{nome:"anual",t:"Monitor Anual",v:99,p:"R$ 99,00",d:"12 meses de acesso · concursos ilimitados · equivale a R$ 8,25 por mês · economize 36%",s:"Monitor Anual (concursos ilimitados) · R$ 99,00 por 1 ano completo (equivale a R$ 8,25/mês).",ok:"concursos ilimitados",troca:"Trocar para o Mensal (R$ 12,90)"}};
 let K=new URLSearchParams(location.search).get("p")=="m"?"m":"a",P=PL[K];
@@ -134,7 +135,7 @@ const tela=n=>{["check","pix","an","ok"].forEach(t=>$("t-"+t).hidden=t!=n);scrol
 function msg(t){$("msg").textContent=t||""}
 function plano(){P=PL[K];$("pt").textContent=(K=="a"?"★ ":"")+P.t;$("pd").textContent=P.d;$("pv").textContent=P.p;$("subt").textContent=P.s;$("troca").textContent=P.troca;
  $("odpix").textContent="Aprovação na hora, 24h por dia. Você pagará "+P.p+" uma única vez.";$("gerar").textContent="Gerar Pix de "+P.p+" e liberar acesso →"}
-plano();
+plano();ev("checkout",K);
 // sessão
 let TK=null;try{TK=localStorage.getItem("tc_token")}catch(e){}
 async function usuario(){if(!TK)return null;
@@ -165,7 +166,7 @@ function lerPix(){try{const o=JSON.parse(localStorage.getItem(SK)||"null");if(o&
 function limparPix(){try{localStorage.removeItem(SK)}catch(e){}pararTimer()}
 // polling de confirmação
 let POLL=null;
-function confirmado(){pararPoll();pararTimer();limparPix();try{sessionStorage.removeItem("tc_cpf")}catch(e){}$("okt").textContent="Tudo certo! Seu plano "+P.t+" já está ativo.";$("oks").textContent="Agora você pode monitorar "+P.ok+" com alertas automáticos de edital.";$("okc").textContent=OPT=="cc"?"Na fatura do cartão, a compra aparecerá como TERMOCONCURSOS.":"";tela("ok")}
+function confirmado(){ev("pagamento_ok",K);pararPoll();pararTimer();limparPix();try{sessionStorage.removeItem("tc_cpf")}catch(e){}$("okt").textContent="Tudo certo! Seu plano "+P.t+" já está ativo.";$("oks").textContent="Agora você pode monitorar "+P.ok+" com alertas automáticos de edital.";$("okc").textContent=OPT=="cc"?"Na fatura do cartão, a compra aparecerá como TERMOCONCURSOS.":"";tela("ok")}
 async function checar(){const t=ms(await perfil());if(t>ate0&&t>Date.now()){confirmado();return true}return false}
 function aguardar(){pararPoll();let n=0;POLL=setInterval(async()=>{n++;if(await checar())return;if(n>900)pararPoll()},4000)}
 function pararPoll(){if(POLL){clearInterval(POLL);POLL=null}}
@@ -193,7 +194,7 @@ async function gerarPix(){
  try{const r=await fetch(URL_SB+"/functions/v1/pagar",{method:"POST",headers:{...H(TK),"Content-Type":"application/json"},body:JSON.stringify({plano:P.nome,chave:crypto.randomUUID(),formData:{payment_method_id:"pix",payer:{identification:{type:"CPF",number:c.replace(/\D/g,"")}}}})});
   const j=await r.json().catch(()=>({}));
   if(r.ok&&j.pix&&j.pix.qr_code){const exp=j.expira?new Date(j.expira).getTime():Date.now()+30*60*1000;
-   const o={p:K,u:U.id,qr:j.pix.qr_code,b64:j.pix.qr_code_base64,exp:isNaN(exp)?Date.now()+30*60*1000:exp,id:j.id};try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}mostrarPix(o)}
+   const o={p:K,u:U.id,qr:j.pix.qr_code,b64:j.pix.qr_code_base64,exp:isNaN(exp)?Date.now()+30*60*1000:exp,id:j.id};try{localStorage.setItem(SK,JSON.stringify(o))}catch(e){}ev("pix_gerado",K);mostrarPix(o)}
   else{tela("check");msg("Não foi possível gerar o Pix agora. Confira o CPF e tente de novo em instantes.")}}
  catch(e){tela("check");msg("Falha de conexão. Tente de novo.")}
  b.disabled=false;b.textContent=t0}
