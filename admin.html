@@ -69,7 +69,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
   <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button><button class="tab" data-t="pd">Pendências</button></div>
-  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn o" id="bRevisar" type="button">Revisar publicados</button><button class="btn" id="bNovo">+ Novo Concurso</button></div></div>
+  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn o" id="bRevisar" type="button">Revisar publicados</button><button class="btn o" id="bPad" type="button">Padronizar nomes</button><button class="btn" id="bNovo">+ Novo Concurso</button></div></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
   <div id="pubPane" class="hide">
@@ -90,6 +90,14 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
  </div>
 </div>
 
+<dialog id="dlgPad">
+ <h2>Padronizar nomes</h2>
+ <div class="sub" id="padSub" style="margin:6px 0 12px"></div>
+ <div class="list" id="padList" style="padding-bottom:12px"></div>
+ <div class="msg" id="mPad"></div>
+ <div class="acts" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn o" id="padCancel">Fechar</button><button type="button" class="btn" id="padOk">Aplicar selecionados</button></div>
+</dialog>
+
 <dialog id="dlg">
  <form id="fForm">
   <h2 id="dTitle" style="margin-bottom:16px"></h2>
@@ -98,7 +106,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
     <div class="f"><label for="abr">Abrangência</label><select id="abr"></select></div>
     <div class="f"><label for="car">Carreira</label><select id="car"></select></div>
    </div>
-   <div class="f"><label for="esf">Esfera</label><select id="esf"><option value="seguranca">Segurança pública</option><option value="civis">Civis</option></select></div>
+   <div class="f hide"><label for="esf">Esfera</label><select id="esf"><option value="seguranca">Segurança pública</option><option value="civis">Civis</option></select></div>
   </div>
   <div class="f"><label for="org">Órgão</label><input id="org" required maxlength="200"></div>
   <div class="f" id="atBox"><label for="atz">Atualiza um concurso já publicado?</label><select id="atz"></select></div>
@@ -124,6 +132,105 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
+// ---------- Extrator: transforma o título da notícia em nome limpo do órgão + o que está acontecendo ----------
+const _UFS = ["AC","AL","AP","AM","BA","CE","DF","ES","GO","MA","MT","MS","MG","PA","PB","PR","PE","PI","RJ","RN","RS","RO","RR","SC","SP","SE","TO"];
+const _TIPOS = [
+  [/guarda (civil )?municipal|\bgcm\b/i, "Guarda Municipal", "seguranca", "mun"],
+  [/pol[ií]cia penal federal|\bppf\b/i, "Polícia Penal Federal", "seguranca", "fed"],
+  [/pol[ií]cia penal|agentes? penitenci|sistema prisional|\bseap\b/i, "Polícia Penal", "seguranca", "est"],
+  [/pol[ií]cia federal|\bpf\b/i, "Polícia Federal", "seguranca", "fed"],
+  [/\bprf\b|rodovi[aá]ria federal/i, "PRF", "seguranca", "fed"],
+  [/pol[ií]cia cient[ií]fica|per[ií]cia oficial|instituto geral de per[ií]cias?|\bigp\b/i, "Polícia Científica", "seguranca", "est"],
+  [/pol[ií]cia civil|\bpc[- ]?(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\b/i, "Polícia Civil", "seguranca", "est"],
+  [/pol[ií]cia militar|\bpm[- ]?(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\b/i, "Polícia Militar", "seguranca", "est"],
+  [/bombeiros?|\bcbm[a-z]{0,2}\b/i, "Corpo de Bombeiros", "seguranca", "est"],
+  [/tribunal de justi[cç]a|\btj[- ]?(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to|dft)\b|\btj\b/i, "Tribunal de Justiça", "tribunais", "est"],
+  [/\btrt\b|tribunal regional do trabalho/i, "TRT", "tribunais", "est"],
+  [/\btrf\b|tribunal regional federal/i, "TRF", "tribunais", "est"],
+  [/\btre\b|tribunal regional eleitoral/i, "TRE", "tribunais", "est"],
+  [/\btse\b/i, "TSE", "tribunais", "fed"],
+  [/\bstj\b/i, "STJ", "tribunais", "fed"],
+  [/\bstf\b/i, "STF", "tribunais", "fed"],
+  [/minist[eé]rio p[uú]blico|\bmp[- ]?(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\b/i, "Ministério Público", "tribunais", "est"],
+  [/defensoria/i, "Defensoria Pública", "tribunais", "est"],
+  [/instituto federal|\bif[- ]?(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\b/i, "Instituto Federal", "educacao", "est"],
+  [/universidade federal/i, "Universidade Federal", "educacao", "est"],
+  [/secretaria (?:municipal |estadual )?d[ae] educa[cç][aã]o|\bseduc\b|\bsedu\b/i, "Secretaria de Educação", "educacao", "est"],
+  [/receita federal/i, "Receita Federal", "fiscal", "fed"],
+  [/\bsefaz\b|secretaria (?:de estado )?d[ae] fazenda/i, "SEFAZ", "fiscal", "est"],
+  [/auditor(?:es)?[- ]fiscal|fisco/i, "Auditor Fiscal", "fiscal", "est"],
+  [/\bcgu\b/i, "CGU", "fiscal", "fed"],
+  [/procuradoria/i, "Procuradoria", "fiscal", "est"],
+  [/prefeitura/i, "Prefeitura", null, "pref"],
+  [/magist[eé]rio|professores?/i, "Magistério", "educacao", "est"]
+];
+const _SKIPC = new Set("concurso publico público governo estado secretaria prefeitura municipal guarda gcm edital policia polícia civil militar novo nova saiu abre oferece tribunal justica justiça processo seletivo seleção selecao para vagas inscricoes inscrições banca autorizado".split(" "));
+const _CONN = new Set(["de", "da", "do", "dos", "das", "e"]);
+function _cidadeDe(txt, uf) {
+  const isCap = w => /^\p{Lu}/u.test(w);
+  const isUf = w => /^[A-Z]{2}$/.test(w);
+  const limpa = ws => {
+    ws = ws.slice();
+    while (ws.length && (_SKIPC.has(ws[0].toLowerCase()) || isUf(ws[0]))) ws.shift();
+    while (ws.length && (_SKIPC.has(ws[ws.length - 1].toLowerCase()) || _CONN.has(ws[ws.length - 1].toLowerCase()) || isUf(ws[ws.length - 1]))) ws.pop();
+    return ws.length ? ws.join(" ") : null;
+  };
+  // 1) "Prefeitura de X", "Guarda Municipal de X"
+  const m = /(prefeitura|guarda(?: civil)? municipal|gcm)(?: municipal)?\s+d[aeo]s?\s+/i.exec(txt);
+  if (m) {
+    const out = [];
+    for (const raw of txt.slice(m.index + m[0].length).split(/\s+/)) {
+      const w = raw.replace(/^\(+|[),:;.!?]+$/g, "");
+      if (!w) break;
+      if (isCap(w) && !isUf(w)) out.push(w); else if (_CONN.has(w.toLowerCase()) && out.length) out.push(w); else break;
+      if (/[,:;.!?)]$/.test(raw)) break;
+    }
+    const r = limpa(out);
+    if (r) return r;
+  }
+  // 2) "Concurso X SC: ..." (palavras com maiúscula logo antes da sigla do estado)
+  const toks = txt.replace(/[()]/g, " ").replace(/[-–/]/g, " ").split(/\s+/).filter(Boolean);
+  const idx = toks.findIndex(w => { const s = w.replace(/[:,.]+$/, ""); return uf && uf !== "FEDERAL" ? s === uf : _UFS.indexOf(s) >= 0; });
+  if (idx > 0) {
+    const out = [];
+    for (let i = idx - 1; i >= 0; i--) { const w = toks[i]; if (isCap(w)) out.unshift(w); else if (_CONN.has(w.toLowerCase())) out.unshift(w); else break; }
+    return limpa(out);
+  }
+  return null;
+}
+function nomearConcurso(titulo, uf) {
+  const orig = String(titulo || "").replace(/\s+/g, " ").trim();
+  let tipo = null;
+  for (const t of _TIPOS) { if (t[0].test(orig)) { tipo = t; break; } }
+  // o que está acontecendo = parte depois dos dois pontos (ou o título inteiro)
+  let mot = orig;
+  const ci = orig.indexOf(":");
+  if (ci > 0 && orig.length - ci > 14) mot = orig.slice(ci + 1).trim();
+  mot = (mot.charAt(0).toUpperCase() + mot.slice(1)).slice(0, 180);
+  if (!tipo) {
+    let h = orig.replace(/^concurso( p[uú]blico)?\s*/i, "");
+    h = (ci > 0 ? h.split(":")[0] : h).trim().slice(0, 90);
+    return { orgao: h || orig.slice(0, 90), motivo: mot, carreira: null, tipo: null };
+  }
+  const [, label, carreira, nivel] = tipo;
+  const ufOk = uf && uf !== "FEDERAL";
+  let o = label;
+  if (nivel === "mun" || nivel === "pref") {
+    const cid = _cidadeDe(orig, uf);
+    if (cid) o += " de " + cid;
+    if (ufOk) o += " (" + uf + ")";
+  } else if (nivel === "est" && ufOk) {
+    o += " (" + uf + ")";
+  }
+  let q = "";
+  if (/juiz(?:es)? leig/i.test(orig)) q = "Juiz leigo";
+  else if (/conciliador/i.test(orig)) q = "Conciliador";
+  else if (/processo seletivo|sele[cç][aã]o simplificada|temporári/i.test(orig)) q = "Processo seletivo";
+  if (q) o += " — " + q;
+  return { orgao: o, motivo: mot, carreira: carreira, tipo: label };
+}
+</script>
+<script>
 const SUPABASE_URL="https://nvzzhmbxioktgbbmfxzz.supabase.co";
 const SUPABASE_KEY="sb_publishable_9nntTnnWzOX-u5HRdkmZZw_tFiB5RQL";
 const db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
@@ -132,8 +239,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const FASES=["","Sem sinal","Em estudo","Autorizado","Edital iminente","Edital publicado"];
 const BADGE=["","#4F7BA3","#4E9A52","#A98616","#C4691F","#C0372B"];
 const UFS=["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
-const CARR=["policial","militar","bombeiro","educacao","tribunais","fiscal","administrativo","bancario"];
-const CARRN={policial:"Policial",militar:"Militar",bombeiro:"Bombeiro",educacao:"Educação",tribunais:"Tribunais",fiscal:"Fiscal",administrativo:"Administrativo",bancario:"Bancário"};
+const CARR=["seguranca","educacao","tribunais","fiscal"];
+const CARRN={seguranca:"Segurança",educacao:"Educação",tribunais:"Tribunais",fiscal:"Fiscal",policial:"Policial (antigo)",militar:"Militar (antigo)",bombeiro:"Bombeiro (antigo)",administrativo:"Administrativo (antigo)",bancario:"Bancário (antigo)"};
 let FILA=[],PUBS=[],TODOS=[],editId=null;
 
 $("abr").innerHTML=["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
@@ -202,6 +309,38 @@ document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  $("tTitle").textContent=t=="tri"?"Triagem":"Publicados";$("tSub").textContent=t=="tri"?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos";
  if(t=="pn")painel();if(t=="us")usuarios();if(t=="te")rbInit()});
 
+
+/* ---------- Padronizar nomes: troca manchete por "Órgão (UF)" e põe o fato em "situação" ---------- */
+const CARR_OK=["seguranca","educacao","tribunais","fiscal"],CARR_MAP={policial:"seguranca",militar:"seguranca",bombeiro:"seguranca"};
+let PAD=[];
+function padPropor(){
+ const todos=TODOS.concat(FILA),out=[];
+ todos.forEach(c=>{
+  const org=String(c.orgao||""),mot=String(c.motivo||"");
+  const sujo=org.length>50||/:|\b(edital|vagas|concurso|autoriz|inscri[cç]|banca)\b/i.test(org);
+  const igual=!mot||norm(mot).startsWith(norm(org).slice(0,60));
+  const n=nomearConcurso(igual&&mot?mot:org,c.abrangencia);
+  const p={c,orgao:org,motivo:mot,carreira:c.carreira,esfera:c.esfera,mudou:0};
+  if(sujo&&n.orgao&&n.orgao!==org){p.orgao=n.orgao;p.mudou=1}
+  if(sujo&&igual&&n.motivo&&n.motivo!==mot){p.motivo=n.motivo;p.mudou=1}
+  if(CARR_OK.indexOf(c.carreira)<0){const k=CARR_MAP[c.carreira]||(sujo&&n.carreira);if(k&&k!==c.carreira){p.carreira=k;p.esfera=k;p.mudou=1}}
+  if(p.mudou)out.push(p)});
+ const ch=(o,a)=>norm(o)+"|"+a,usados=new Set(todos.filter(c=>!out.some(p=>p.c===c)).map(c=>ch(c.orgao,c.abrangencia)));
+ out.forEach(p=>{const k=ch(p.orgao,p.c.abrangencia);p.dup=usados.has(k)&&k!=ch(p.c.orgao,p.c.abrangencia);usados.add(k)});
+ return out}
+function padRender(){
+ $("padSub").textContent=PAD.length?PAD.length+" registro(s) com nome de manchete. Confira e aplique. A fase e as datas não mudam.":"Nenhum nome para padronizar.";
+ $("padList").innerHTML=PAD.map((p,i)=>`<div class="card it"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:0"><input type="checkbox" data-i="${i}" ${p.dup?"disabled":"checked"} style="width:auto;min-height:0;margin-top:5px"><span><span class="sub">${esc(p.c.status)} · ${esc(p.c.abrangencia)}</span><br><s class="sub">${esc(p.c.orgao)}</s><br><b>${esc(p.orgao)}</b>${p.motivo!==(p.c.motivo||"")?`<div class="sub">Situação: ${esc(p.motivo)}</div>`:""}${p.carreira!==p.c.carreira?`<div class="sub">Área: ${esc(CARRN[p.c.carreira]||p.c.carreira)} → ${esc(CARRN[p.carreira]||p.carreira)}</div>`:""}${p.dup?'<div class="sub" style="color:#ff8a8a">Já existe outro com este nome. Resolva à mão.</div>':""}</span></label></div>`).join("")}
+$("bPad").onclick=()=>{PAD=padPropor();padRender();flash($("mPad"),"");$("dlgPad").showModal()};
+$("padCancel").onclick=()=>$("dlgPad").close();
+$("padOk").onclick=async()=>{
+ const sel=[...$("padList").querySelectorAll("input:checked")].map(x=>PAD[+x.dataset.i]);
+ if(!sel.length)return flash($("mPad"),"Nada selecionado.");
+ $("padOk").disabled=true;let ok=0,er=0;
+ for(const p of sel){const {error}=await db.from("concursos").update({orgao:p.orgao,motivo:p.motivo,carreira:p.carreira,esfera:p.esfera}).eq("id",p.c.id);error?er++:ok++}
+ await carregar();PAD=padPropor();padRender();$("padOk").disabled=false;
+ flash($("mPad"),ok+" corrigido(s)"+(er?", "+er+" com erro":"")+".",!er)};
+
 /* ---------- Aprovação: atualiza o registro já publicado (mantém o id e o histórico) ---------- */
 const norm=s=>String(s==null?"":s).trim().toLowerCase().replace(/\s+/g," ");
 async function aprovarConcurso(c){
@@ -266,7 +405,7 @@ function abrir(c){editId=c?c.id:null;
  $("org").value=c?c.orgao||"":"";$("fas").value=c?Math.min(5,Math.max(1,c.fase|0||1)):1;
  $("prv").value=c?c.previsao_meses||"":"";$("mot").value=c?c.motivo||"":"";
  $("lnk").value=c?c.link_oficial||"":"";$("adi").value=c?c.adiamentos|0:0;
- $("abr").value="FEDERAL";$("car").value="policial";$("esf").value="seguranca";$("sta").value="pendente";
+ $("abr").value="FEDERAL";$("car").value="seguranca";$("esf").value="seguranca";$("sta").value="pendente";
  flash($("mDlg"),"");$("dlg").showModal()}
 $("bNovo").onclick=()=>abrir(null);
 
@@ -298,7 +437,7 @@ async function salvar(aprovar){
    else if(!confirm("A fase mudou de "+ex.fase+" para "+d.fase+". Quem acompanha este concurso será avisado. Continuar?"))return}}
   else d.atualiza_id=$("atz").value||null;r=await db.from("concursos").update(d).eq("id",editId);
   if(!r.error&&aprovar){const base=FILA.find(x=>String(x.id)==String(editId))||{};r=await aprovarConcurso(Object.assign({},base,d,{id:editId}));if(r&&r.cancelado){$("dlg").close();return carregar()}}}
- else{Object.assign(d,{abrangencia:$("abr").value,carreira:$("car").value,esfera:$("esf").value,status:$("sta").value});r=await db.from("concursos").insert(d)}
+ else{Object.assign(d,{abrangencia:$("abr").value,carreira:$("car").value,esfera:$("car").value,status:$("sta").value});r=await db.from("concursos").insert(d)}
  if(r.error)return flash($("mDlg"),"Erro: "+r.error.message);
  $("dlg").close();carregar()}
 $("fForm").onsubmit=e=>{e.preventDefault();salvar(false)};
