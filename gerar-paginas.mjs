@@ -43,38 +43,61 @@ async function carregar() {
   return j;
 }
 
+const barra = (f) => `<span class="bar" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i${i <= f ? ` style="background:${COR[f]}"` : ""}></i>`).join("")}</span>`;
+
 function card(c) {
   const f = fase(c), u = urlOk(c.link_oficial), ad = parseInt(c.adiamentos, 10) || 0;
-  return `<div class="it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${COR[f]}">${NOME_FASE[f]}</span></div>
-<div><div class="k">Situação</div>${esc(SIT[f])}</div>
+  return `<details class="it" data-o="${esc(c.orgao)}"><summary><span class="nm">${esc(c.orgao)}</span><span class="lv" style="background:${COR[f]}">${NOME_FASE[f]}</span>${barra(f)}</summary>
+<div class="dt"><div><div class="k">Situação</div>${esc(SIT[f])}</div>
 ${c.motivo ? `<div><div class="k">O que está acontecendo</div>${esc(c.motivo)}</div>` : ""}
 ${ad > 0 ? `<div class="k" style="color:#ff8a8a">Adiado ${ad} ${ad === 1 ? "vez" : "vezes"}</div>` : ""}
-${u ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>` : ""}</div>`;
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a>${u ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>` : ""}</div></div></details>`;
+}
+
+// Medição anônima, no mesmo formato do index.html (tabela eventos, sem IP/e-mail). Respeita "Ignorar minhas visitas".
+function medicao(e) {
+  return "<script>" + String.raw`
+(()=>{const U="${SUPABASE_URL}",K="${SUPABASE_KEY}",UF="${e.uf}";
+const off=()=>{try{return navigator.webdriver||localStorage.getItem("tc_eu")=="1"}catch(e){return true}};
+const sid=()=>{try{let i=sessionStorage.getItem("tc_s");if(!i){i=crypto.randomUUID();sessionStorage.setItem("tc_s",i)}return i}catch(e){return null}};
+const dev=()=>innerWidth<=760?"mobile":"desktop";
+const org=()=>{try{const u=new URLSearchParams(location.search).get("utm_source");if(u)return u.slice(0,40).toLowerCase();if(!document.referrer)return"direto";const h=new URL(document.referrer).hostname.replace(/^www\./,"");return h===location.hostname.replace(/^www\./,"")?"interno":h.slice(0,60)}catch(e){return"direto"}};
+const uma={};
+function ev(t,v,x,un){if(off())return;const s=sid();if(!s)return;if(un){const k=t+"|"+(v||"");if(uma[k])return;uma[k]=1}
+try{fetch(U+"/rest/v1/rpc/registrar_evento",{method:"POST",keepalive:true,headers:{apikey:K,"Content-Type":"application/json"},body:JSON.stringify({p_sessao:s,p_tipo:t,p_valor:v?String(v).slice(0,80):null,p_extra:x||null,p_dispositivo:dev(),p_origem:org()})}).catch(()=>{})}catch(e){}}
+setTimeout(()=>ev("visita",null,{pg:"estado",uf:UF},true),900);
+setInterval(()=>{if(!document.hidden)ev("ping")},60000);
+let total=0;setInterval(()=>{if(!document.hidden)total++},1000);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden||total<3)return;ev("tempo",null,{s:total,sec:{}});total=0});
+document.addEventListener("toggle",x=>{const d=x.target;if(d.open&&d.dataset&&d.dataset.o)ev("mais",d.dataset.o,null,true)},true);
+document.addEventListener("click",x=>{if(x.target.closest("[data-av]"))ev("avise",UF,null,true)});
+})();
+` + "</script>";
 }
 
 function pagina(e, todos) {
-  const dele = todos.filter((c) => String(c.abrangencia || "").toUpperCase() === e.uf);
+  const dele = todos.filter((c) => String(c.abrangencia || "").toUpperCase() === e.uf).sort((a, b) => fase(b) - fase(a));
   const fed = todos.filter((c) => String(c.abrangencia || "").toUpperCase() === "FEDERAL").sort((a, b) => fase(b) - fase(a));
   const n = dele.length;
-  const porArea = AREAS.map(([k, nome]) => [nome, dele.filter((c) => String(c.carreira || "").toLowerCase() === k).sort((a, b) => fase(b) - fase(a))]).filter(([, l]) => l.length);
-  const topo = [...dele].sort((a, b) => fase(b) - fase(a))[0];
+  const areas = AREAS.map(([k, nome]) => [nome, dele.filter((c) => String(c.carreira || "").toLowerCase() === k).length]).filter(([, q]) => q);
+  const topo = dele[0];
   const url = `${SITE}/${PASTA}/${e.slug}.html`;
 
   const resumo = n
-    ? `Hoje o TermoConcursos acompanha ${n} concurso${n > 1 ? "s" : ""} ${e.em}. Áreas com registros: ${porArea.map(([nome, l]) => `${nome} (${l.length})`).join(", ")}. O estágio mais avançado é o de ${topo.orgao}: ${NOME_FASE[fase(topo)].toLowerCase()}.`
+    ? `O TermoConcursos acompanha ${n} concurso${n > 1 ? "s" : ""} ${e.em}${areas.length ? ` (${areas.map(([nome, q]) => `${nome.toLowerCase()}: ${q}`).join(", ")})` : ""}. Toque em um para ver a situação.`
     : `Ainda não há concursos monitorados ${e.em}. Crie sua conta gratuita e seja avisado por e-mail assim que surgir sinal de concurso.`;
   const desc = (n
     ? `Veja quais concursos públicos ${e.em} estão perto de sair: termômetro de cada edital e aviso por e-mail. ${n} concurso${n > 1 ? "s" : ""} acompanhado${n > 1 ? "s" : ""}.`
     : `Acompanhe concursos públicos ${e.em}: crie sua conta grátis e receba aviso por e-mail quando houver sinal de edital.`).slice(0, 300);
   const titulo = `Concursos públicos ${e.em}: termômetro de editais | TermoConcursos`;
 
-  const blocos = porArea.map(([nome, l]) => `<section><h2>Concursos de ${esc(nome.toLowerCase())} ${esc(e.em)}</h2><div class="list">${l.map(card).join("")}</div></section>`).join("\n");
-  const vazio = n ? "" : `<section><div class="box">Nenhum concurso monitorado ${esc(e.em)} por enquanto. Quando houver sinal, ele aparece aqui.</div></section>`;
-  const federais = fed.length ? `<section><h2>Concursos federais (valem para o país todo)</h2><div class="list">${fed.slice(0, 8).map(card).join("")}</div></section>` : "";
-  const faq = `<section><h2>Perguntas frequentes</h2>
+  const selo = n ? `<div class="top"><span class="k">Estágio mais avançado</span><span class="lv big" style="background:${COR[fase(topo)]}">${NOME_FASE[fase(topo)]}</span></div>` : "";
+  const lista = n ? `<section><h2>Concursos ${esc(e.em)}</h2><div class="list">${dele.map(card).join("")}</div></section>` : `<section><div class="box">Nenhum concurso monitorado ${esc(e.em)} por enquanto. Quando houver sinal, ele aparece aqui.</div></section>`;
+  const federais = fed.length ? `<details class="fold"><summary>Concursos federais (valem para o país todo)</summary><div class="list">${fed.slice(0, 8).map(card).join("")}</div></details>` : "";
+  const faq = `<details class="fold"><summary>Perguntas frequentes</summary>
 <div class="box"><b>Qual o concurso mais próximo de sair ${esc(e.em)}?</b><p>${n ? `Pelos dados que acompanhamos, é o de ${esc(topo.orgao)}, na fase “${esc(NOME_FASE[fase(topo)])}”.` : "Ainda não há concurso monitorado aqui. Crie sua conta para ser avisado."}</p></div>
 <div class="box"><b>O que significa cada cor do termômetro?</b><p>Sem sinal, Em estudo, Autorizado, Edital iminente e Edital publicado. Quanto mais quente a cor, mais perto o concurso está de abrir inscrições.</p></div>
-<div class="box"><b>Como sou avisado quando o edital avançar?</b><p>Crie uma conta gratuita, escolha o concurso que quer acompanhar e receba um e-mail quando a fase mudar.</p></div></section>`;
+<div class="box"><b>Como sou avisado quando o edital avançar?</b><p>Crie uma conta gratuita, escolha o concurso que quer acompanhar e receba um e-mail quando a fase mudar.</p></div></details>`;
   const outros = ESTADOS.filter((x) => x.uf !== e.uf).map((x) => `<a class="chip" href="/${PASTA}/${x.slug}.html">${esc(x.nome)}</a>`).join("");
   const ld = { "@context": "https://schema.org", "@type": "BreadcrumbList", itemListElement: [
     { "@type": "ListItem", position: 1, name: "TermoConcursos", item: SITE + "/" },
@@ -94,32 +117,43 @@ ${n ? "" : '<meta name="robots" content="noindex, follow">\n'}<meta property="og
 <script type="application/ld+json">${JSON.stringify(ld)}</script>
 <style>
 :root{color-scheme:dark;--bg:#0E0F13;--card:#16171C;--card2:#1C1D23;--ink:#F3F3F5;--mute:#A4A6B0;--line:#2A2C34;--red:#E30B20}
-*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}a{color:inherit;text-decoration:none}
-.c{max-width:900px;margin:0 auto;padding:0 20px}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;padding-bottom:84px}a{color:inherit;text-decoration:none}
+.c{max-width:760px;margin:0 auto;padding:0 20px}
 header{position:sticky;top:0;z-index:5;background:rgba(14,15,19,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:72px;flex-wrap:wrap;padding-top:8px;padding-bottom:8px}.hd img{height:48px;display:block}
+.hd{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:64px}.hd img{height:44px;display:block}
 .btn{display:inline-flex;align-items:center;justify-content:center;background:var(--red);color:#fff;border:0;border-radius:10px;min-height:44px;padding:0 18px;font:600 15px Inter,sans-serif}.btn.o{background:transparent;border:1px solid var(--line);color:var(--ink)}
-h1{font:700 clamp(30px,5vw,46px)/1.1 Inter,sans-serif;letter-spacing:-.03em;margin:32px 0 12px}h2{font:700 22px/1.2 Inter,sans-serif;margin:34px 0 14px}
-.lead{color:var(--mute);margin:0 0 20px}.k{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
-.box,.it{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:16px}.box p{margin:6px 0 0;color:var(--mute)}.box+.box{margin-top:10px}
-.list{display:grid;gap:12px}.it{display:grid;gap:10px}.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
-.lv{color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700}.src{color:var(--mute);text-decoration:underline;font-size:14px}
-.chips{display:flex;flex-wrap:wrap;gap:8px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card);border-radius:99px;padding:0 16px;min-height:40px;font:600 14px Inter,sans-serif}
-.cta{margin-top:28px;display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap;background:var(--card2)}
-.sub{color:var(--mute);font-size:14px}.foot{margin:48px 0 32px;color:var(--mute);font-size:13px}
+h1{font:700 clamp(28px,5vw,40px)/1.1 Inter,sans-serif;letter-spacing:-.03em;margin:28px 0 14px}h2{font:700 20px/1.2 Inter,sans-serif;margin:28px 0 12px}
+.lead{color:var(--mute);margin:14px 0 18px;font-size:15px}.k{font-size:12px;font-weight:700;color:var(--mute);text-transform:uppercase;letter-spacing:.06em}
+.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.lv{color:#fff;border-radius:99px;padding:2px 12px;font-size:13px;font-weight:700;white-space:nowrap}.lv.big{font-size:17px;padding:6px 18px}
+.hero .btn{width:100%;max-width:340px}
+.box,.it,.fold{background:var(--card);border:1px solid var(--line);border-radius:14px}.box{padding:14px}.box p{margin:6px 0 0;color:var(--mute)}.box+.box{margin-top:10px}
+.list{display:grid;gap:8px}.it summary,.fold>summary{list-style:none;cursor:pointer;min-height:56px;padding:10px 14px;display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.it summary::-webkit-details-marker,.fold>summary::-webkit-details-marker{display:none}.nm{font-weight:700;flex:1 1 180px}
+.bar{display:inline-flex;gap:3px}.bar i{width:14px;height:6px;border-radius:3px;background:#2A2C34;display:block}
+.it summary::after,.fold>summary::after{content:"+";color:var(--mute);font-weight:700;margin-left:auto}.it[open]>summary::after,.fold[open]>summary::after{content:"–"}
+.dt{display:grid;gap:10px;padding:0 14px 14px;font-size:15px}.ac{display:flex;align-items:center;gap:16px;flex-wrap:wrap}.src{color:var(--mute);text-decoration:underline;font-size:14px}
+.fold{margin-top:12px}.fold>summary{font-weight:700}.fold>.box,.fold>.list{margin:0 14px 14px}.fold>.list .it{background:var(--card2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px;padding:0 14px 14px}.chip{display:inline-flex;align-items:center;border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:0 14px;min-height:38px;font:600 14px Inter,sans-serif}
+.sub{color:var(--mute);font-size:13px;margin-top:24px}.foot{margin:24px 0 32px;color:var(--mute);font-size:13px}
+.fix{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(14,15,19,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.fix .btn{width:100%;max-width:560px;margin:0 auto;display:flex}
+@media(min-width:761px){.fix{display:none}body{padding-bottom:0}}
 </style></head><body>
-<header><div class="c hd"><a href="/"><img src="/logo.png" alt="TermoConcursos" height="48"></a><a class="btn o" href="/#mapa">Ver o mapa</a></div></header>
+<header><div class="c hd"><a href="/"><img src="/logo.png" alt="TermoConcursos" height="44"></a><a class="btn o" href="/#mapa">Ver o mapa</a></div></header>
 <main class="c">
-<h1>Concursos públicos ${esc(e.em)}</h1>
+<div class="hero"><h1>Concursos públicos ${esc(e.em)}</h1>
+${selo}
 <p class="lead">${esc(resumo)}</p>
-<div class="box cta"><div><b>Quer ser avisado quando o edital avançar?</b><div class="sub">Crie uma conta gratuita e receba um e-mail a cada mudança de fase.</div></div><a class="btn" href="/#aviso">Criar conta grátis</a></div>
-${blocos}${vazio}
+<a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a></div>
+${lista}
 ${federais}
 ${faq}
-<section><h2>Concursos em outros estados</h2><div class="chips">${outros}</div></section>
-<div class="sub" style="margin-top:24px">O termômetro reflete o andamento oficial registrado até aqui e não garante a publicação do edital. Dados atualizados em ${br(hojeISO)}.</div>
+<details class="fold"><summary>Concursos em outros estados</summary><div class="chips">${outros}</div></details>
+<div class="sub">O termômetro reflete o andamento oficial registrado até aqui e não garante a publicação do edital. Dados atualizados em ${br(hojeISO)}.</div>
 <div class="foot">© 2026 TermoConcursos. Portal informativo independente; as informações vêm de fontes públicas oficiais. · <a href="/termos.html" style="text-decoration:underline">Termos de Uso</a> · <a href="/privacidade.html" style="text-decoration:underline">Política de Privacidade</a></div>
-</main></body></html>
+</main>
+<div class="fix"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado grátis</a></div>
+${medicao(e)}
+</body></html>
 `;
 }
 
