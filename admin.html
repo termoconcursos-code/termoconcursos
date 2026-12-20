@@ -86,7 +86,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="it"><b>Baixa</b> · Extrair as 4 imagens em base64 para arquivos WebP. Corrigir o contraste dos selos de fase e o foco do campo de busca. Criar e-mail exclusivo do admin. Hospedar o supabase-js ou usar SRI. Pedir revisão de um advogado nos Termos e na Política.</div>
   </div></div>
   <div id="pnPane" class="hide"><div class="metrics" id="pnK"></div><div class="list" id="pnG"></div></div>
-  <div id="inPane" class="hide"><div class="row" style="justify-content:flex-start;margin-bottom:14px"><button class="btn" data-p="dia">Hoje</button><button class="btn o" data-p="semana">Semana</button><button class="btn o" data-p="mes">Mês</button><button class="btn o" id="inRef">Atualizar</button></div><div class="metrics" id="inK"></div><div class="list" id="inG"></div></div>
+  <div id="inPane" class="hide"><div class="row" style="justify-content:flex-start;margin-bottom:14px"><button class="btn" data-p="dia">Hoje</button><button class="btn o" data-p="semana">Semana</button><button class="btn o" data-p="mes">Mês</button><button class="btn o" id="inRef">Atualizar</button><button class="btn o" id="inEu"></button></div><div class="metrics" id="inK"></div><div class="list" id="inG"></div></div>
   <div id="usPane" class="hide"><div class="flt" style="grid-template-columns:1fr auto"><input id="uBusca" placeholder="Buscar por e-mail" aria-label="Buscar por e-mail"><button class="btn o" id="uBt" type="button">Buscar</button></div><div class="list" id="usList"></div></div>
  </div>
 </div>
@@ -395,10 +395,14 @@ async function interacao(){const {data,error}=await db.rpc("admin_interacao",{p_
  const graf=bars(INPER=="dia"?"Visitantes por hora":"Visitantes por dia",data.serie,"#4F7BA3").replace(" · total "+soma,"");
  $("inK").innerHTML=`<div class="card"><div class="k">Online agora</div><div class="n">${data.online}</div><div class="sub">ativos nos últimos 5 minutos</div></div><div class="card"><div class="k">Visitantes</div><div class="n">${data.visitantes}</div><div class="sub">${esc(vsAnt(data.visitantes,data.visitantes_ant))}</div></div><div class="card"><div class="k">Tempo médio no site</div><div class="n">${dur(data.tempo_medio)}</div><div class="sub">por visitante no período</div></div>`;
  $("inG").innerHTML=graf+`<div class="card"><div class="k">Funil (visitantes únicos)</div>${passos.map(([t,n])=>{const p=v?Math.round((n||0)/v*100):0;return `<div style="margin-top:10px"><div class="row"><span>${t}</span><b>${n||0} · ${p}%</b></div><div style="height:6px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:6px;border-radius:4px;background:var(--red);width:${p}%"></div></div></div>`}).join("")}</div>`
- +lista("Estados mais clicados",data.estados)+lista("Áreas mais clicadas",data.areas)+lista("Concursos mais abertos",data.concursos)+lista("O que buscaram",data.buscas)+lista("Buscas sem resultado",data.buscas_vazias)+lista("Tempo por seção da página",data.secoes,null,dur)+lista("Dispositivos",data.dispositivos)+lista("Origem do tráfego",data.origens)
+ +lista("Estados mais clicados",data.estados)+lista("Áreas mais clicadas",data.areas)+lista("Concursos mais abertos",data.concursos)+lista("O que buscaram",data.buscas)+lista("Buscas sem resultado",data.buscas_vazias)+lista("Tempo por seção da página",data.secoes,k=>SECN[k]||k,dur)+lista("Dispositivos",data.dispositivos)+lista("Origem do tráfego",data.origens)
  +lista("Agora (última hora)",(data.recentes||[]).map(x=>({v:new Date(x.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" · "+(EVT[x.tipo]||x.tipo)+(x.v?" · "+x.v:"")+(x.dev?" ("+x.dev+")":""),n:""})))}
 $("inPane").onclick=e=>{const b=e.target.closest("[data-p]");if(b){INPER=b.dataset.p;interacao()}};
 $("inRef").onclick=()=>interacao();
+const SECN={alta:"Editais iminentes",como:"Como funciona",mapa:"Mapa",planos:"Planos",aviso:"Cadastro e aviso",det:"Concursos na sua região"};
+function euOn(){try{return localStorage.getItem("tc_eu")=="1"}catch(e){return false}}
+function euPintar(){$("inEu").textContent="Ignorar minhas visitas: "+(euOn()?"ligado":"desligado")}
+$("inEu").onclick=()=>{try{localStorage.setItem("tc_eu",euOn()?"0":"1")}catch(e){}euPintar()};euPintar();
 setInterval(()=>{if(!$("inPane").classList.contains("hide")&&!document.hidden)interacao()},30000);
 let USERS=[];
 async function usuarios(){const {data,error}=await db.rpc("admin_usuarios",{p_busca:$("uBusca").value.trim()||null});
