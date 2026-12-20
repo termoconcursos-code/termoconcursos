@@ -149,11 +149,11 @@ const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const xk=()=>K.map((k,i)=>[k,i]).filter(([k])=>!k.h&&(XA<0||k.a==XA)&&(XF=="f"?k.uf=="BR":k.uf!="BR")).sort((a,b)=>b[0].f-a[0].f);
 const xtop=uf=>Math.max(1,...xk().filter(([k])=>k.uf==uf).map(([k])=>k.f));
 const sname=id=>(S.find(x=>x.id==id)||{}).name||id;
-function xmap(){const sel=XSEL,has={};xk().forEach(([k])=>has[k.uf]=1);
+function xmap(){const sel=XSEL;
 const defs="<defs>"+S.map(s=>`<path id="x${s.id}" d="${s.d}"/>`).join("")+"</defs>";
-const g=s=>{const o=!!has[s.id],is=sel==s.id,l=o?xtop(s.id):0,dep=is?16:5,dy=is?-14:0,fc=o?C[l-1]:"var(--emp)",dc=o?DCOR[l-1]:"var(--empd)";
+const g=s=>{const is=sel==s.id,l=xtop(s.id),dep=is?16:5,dy=is?-14:0,fc=C[l-1],dc=DCOR[l-1];
 let sides="";for(let n=dep;n>=1;n--)sides+=`<use href="#x${s.id}" y="${n}" fill="${dc}" stroke="${dc}" stroke-width=".6"/>`;
-return `<g class="s" data-st="${s.id}" style="cursor:pointer;transform:translateY(${dy}px)${sel&&!is?";opacity:.8":""}">${is?`<use href="#x${s.id}" y="${dep+10}" fill="#000" opacity=".35"/>`:""}${sides}<use href="#x${s.id}" fill="${fc}" stroke="${is?"var(--on)":"var(--ms)"}" stroke-width="${is?2:1}" stroke-linejoin="round"/></g>`};
+return `<g class="s" data-st="${s.id}" style="cursor:pointer;transform:translateY(${dy}px)">${is?`<use href="#x${s.id}" y="${dep+10}" fill="#000" opacity=".35"/>`:""}${sides}<use href="#x${s.id}" fill="${fc}" stroke="#fff" stroke-width="${is?1.4:.8}" stroke-linejoin="round"/></g>`};
 return `<svg class="map" viewBox="0 0 613 660" role="img" aria-label="Mapa 3D do Brasil">${defs}${S.filter(s=>sel!=s.id).map(g).join("")}${S.filter(s=>sel==s.id).map(g).join("")}</svg>`}
 function xsugs(){const q=norm(XQ.trim());if(!q)return "";const r=S.filter(x=>norm(x.name).includes(q)||norm(x.id)==q).slice(0,5);
 return r.length?r.map(x=>`<button class="xl" data-st="${x.id}"><span>${x.name}</span><small>${F[xtop(x.id)-1]}</small></button>`).join(""):'<div class="sub" style="padding:8px 2px">Nenhum estado encontrado.</div>'}
