@@ -178,8 +178,7 @@ dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px 
 <main class="c">
 <div class="hero" id="mapa" data-keep>
  <div>
-  <h1>Saiba antes quando o seu próximo edital vai sair.</h1>
-  <p class="lead">Acompanhe a temperatura dos concursos públicos em todo o Brasil, veja o que já tem documento oficial e receba alertas por e-mail a cada mudança de fase.</p>
+  <h1>Seu concurso pode abrir sem você saber.</h1> <p class="lead">Pare de estudar no escuro. Veja em que fase está cada concurso e receba um aviso grátis por e-mail quando ele avançar.</p> <p class="sub" id="cont" style="margin:-8px 0 16px"></p>
   <div class="step"><b>1</b><span>Qual carreira você quer conquistar?</span></div><div class="chips" id="areas"></div>
   <div class="step"><b>2</b><span>Onde está sua próxima oportunidade?</span></div>
   <div class="seg" id="seg" role="group" aria-label="Âmbito do concurso"><button type="button" data-f="0" aria-pressed="true">Estados</button><button type="button" data-f="1" aria-pressed="false">Federal</button></div>
@@ -208,7 +207,7 @@ dialog{box-sizing:border-box;background:var(--card);color:var(--ink);border:1px 
 <div class="pk" id="pk-l"><div class="pkn">Livre</div><div class="pkp">R$ 0</div><div class="pku">Para começar</div>
 <ul class="pkf"><li class="y">1 concurso acompanhado</li><li class="y">Aviso por e-mail a cada fase</li><li class="y">Mapa e fichas de todos os concursos</li><li class="x">Todas as movimentações</li><li class="x">Histórico completo</li></ul>
 <button class="btn ghost" data-pl="l" type="button">Começar grátis (1 concurso)</button><div class="pkh">Sem cartão de crédito</div></div>
-<div class="pk hi" id="pk-m"><span class="pkb">Recomendado</span><div class="pkn">Monitor</div><div class="pkp"><span id="pm-v">R$ 99</span><small id="pm-u">/ano</small></div><div class="pku" id="pm-e">R$ 99 à vista · economize 36% · sem renovação automática</div>
+<div class="pk hi" id="pk-m"><span class="pkb">Recomendado</span><div class="pkn">Monitor</div><div class="pkp"><span id="pm-v">R$ 99</span><small id="pm-u">/ano</small></div><div class="pku" id="pm-e">Só R$ 8,25/mês · R$ 99 à vista · economize 36% · sem renovação automática</div>
 <ul class="pkf"><li class="y" id="pm-c">Concursos ilimitados</li><li class="y">Aviso por e-mail a cada fase</li><li class="y">Todas as movimentações</li><li class="y">Histórico completo</li></ul>
 <button class="btn" id="pm-b" data-pl="a" type="button">Garantir Anual por R$ 8,25/mês</button></div>
 </div></section>
@@ -258,7 +257,7 @@ function labs(){$("tube").innerHTML=[5,4,3,2,1].map(l=>{const t=POS[l-1]-8.5,b=M
 function mark(){const on=!!(sel||fed),l=on?lvl(sel,area):-1;document.querySelectorAll(".lb").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));document.querySelectorAll(".bd").forEach(e=>e.classList.toggle("on",+e.dataset.l==l));const th=document.querySelector(".th");th.classList.toggle("has",on);$("tube").classList.toggle("has",on);$("bulb").classList.toggle("on",l==5);const hl=$("hl");if(l>0){const t=POS[l-1]-8.5,b=Math.min(POS[l-1]+8.5,83);hl.style.top=t+"%";hl.style.height=(b-t)+"%";th.style.setProperty("--g",LV[l].c)}th.classList.toggle("has",l>0);const m=$("mk");if(l>0){m.style.display="block";m.style.top=POS[l-1]+"%"}else m.style.display="none";$("cap").textContent="Concursos "+TIPO[area]+" · "+(sel?S.find(s=>s.id==sel).name:fed?"âmbito federal":"visão do Brasil")}
 function pick(id){TCA.ev("estado",id);if(fed)setFed(false);sel=id;draw();det();mark();$("q").value=S.find(s=>s.id==id).name;$("sug").style.display="none";vazioBusca("")}
 function vazioBusca(t){clearTimeout(window._tcv);if(t)window._tcv=setTimeout(()=>TCA.ev("busca_vazia",t),1500);const el=$("vazio");if(!t){el.hidden=true;el.innerHTML="";return}
-el.hidden=false;el.innerHTML=`<div class="vz"><b>Não encontramos “${esc(t)}” no mapa.</b><p class="sub">Ainda não vemos sinal de concurso para essa busca, mas isso pode mudar. Deixe seu e-mail e avisamos se surgir novidade.</p><button class="btn" type="button" data-aviso-busca="1">Quero ser avisado</button></div>`}
+el.hidden=false;el.innerHTML=`<div class="vz"><b>Não encontramos “${esc(t)}” no mapa.</b><p class="sub">Ainda não vemos sinal de concurso para essa busca, mas isso pode mudar. Deixe seu e-mail e avisamos se surgir novidade.</p><button class="btn" type="button" data-aviso-busca="1">Receber alerta grátis por e-mail</button></div>`}
 function clearSel(keepInput){sel=null;draw();det();mark();if(!keepInput)$("q").value="";$("sug").style.display="none";vazioBusca("")}
 const resetVisaoGeral=()=>clearSel();
 $("q").oninput=e=>{if(sel&&e.target.value!==S.find(s=>s.id==sel).name)clearSel(true);const v=norm(e.target.value.trim());const r=v?S.filter(s=>norm(s.name).includes(v)||norm(s.id)==v).slice(0,5):[];
@@ -270,7 +269,7 @@ function cardC(c){const f=faseOf(c),u=safeUrl(c.link_oficial),ad=parseInt(c.adia
  <div><div class="k">Situação</div>${SIT[f]} ${f>=3?'<span class="tg ok">Confirmado</span>':''}</div>
  ${c.motivo?`<div><div class="k">O que está acontecendo</div>${esc(c.motivo)}</div>`:""}
  ${ad>0?`<div class="k" style="color:#ff8a8a">Adiado ${ad} ${ad==1?"vez":"vezes"}</div>`:""}
- <button class="btn" type="button" data-more="${esc(c.orgao)}" style="min-height:40px;font-size:14px">Saiba mais sobre este concurso</button>
+ ${c.atualizado_em&&!isNaN(new Date(c.atualizado_em))?`<div class="sub">Atualizado em ${new Date(c.atualizado_em).toLocaleDateString("pt-BR")}</div>`:""} <button class="btn" type="button" data-more="${esc(c.orgao)}" style="min-height:40px;font-size:14px">Saiba mais sobre este concurso</button>
  ${u?`<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>`:""}</div>`}
 function det(){
  if(!fed&&!sel){$("det").style.display="none";$("det").innerHTML="";return}
@@ -282,7 +281,7 @@ function det(){
  if(loadState=="loading"){$("det").innerHTML=`<h2>${titulo}</h2><div class="sub">Carregando dados oficiais…</div>`;return}
  if(loadState=="error"){$("det").innerHTML=`<h2>${titulo}</h2><div class="sub">Não foi possível carregar os dados agora. Tente novamente em instantes.</div>`;return}
  const lista=listar(fed?"FEDERAL":sel,area).sort((x,y)=>faseOf(y)-faseOf(x));
- if(!lista.length){$("det").innerHTML=`<h2>${titulo}</h2><div class="sub">${sub||"Sem sinal oficial confirmado até o momento."}</div><div class="grid"><div class="it"><div class="row"><b>Status da carreira</b><span class="lv" style="background:${BADGE[1]}">${LV[1].n}</span></div><div><div class="k">Situação</div>Ainda não vemos sinal de concurso aqui, mas isso pode mudar. Quer ser avisado se algo surgir?</div><button class="btn" type="button" data-aviso-busca="det" style="min-height:40px;font-size:14px">Quero ser avisado</button></div></div>${aviso}`;return}
+ if(!lista.length){$("det").innerHTML=`<h2>${titulo}</h2><div class="sub">${sub||"Sem sinal oficial confirmado até o momento."}</div><div class="grid"><div class="it"><div class="row"><b>Status da carreira</b><span class="lv" style="background:${BADGE[1]}">${LV[1].n}</span></div><div><div class="k">Situação</div>Ainda não vemos sinal de concurso aqui, mas isso pode mudar. Quer ser avisado se algo surgir?</div><button class="btn" type="button" data-aviso-busca="det" style="min-height:40px;font-size:14px">Receber alerta grátis por e-mail</button></div></div>${aviso}`;return}
  $("det").innerHTML=`<h2>${titulo}</h2><div class="sub">${sub?sub+" · ":""}${lista.length} concurso${lista.length>1?"s":""} monitorado${lista.length>1?"s":""}</div><div class="grid">${lista.map(cardC).join("")}</div>${aviso}`}
 function hot(){
  $("altasub").textContent=(fed?"Estados · ":"")+"Publicados e prestes a sair · "+TIPO[area]+" · clique para ver no mapa";
@@ -442,7 +441,7 @@ function viewConta(S2){
  $("dh").innerHTML=`<div class="sub">Falta só um passo</div><h2 style="font-size:21px;margin:4px 0 0">${LOGADO?"Ativando seu aviso":"Crie sua conta grátis para ser avisado"}</h2>`;
  const back=S2.prev?`<button class="bk" data-back2="1" type="button">← Voltar</button>`:"";
  if(LOGADO){$("db").innerHTML=`${back}<div class="sub" id="lres" style="margin-top:8px">Ativando seu aviso…</div>`;
-  if(PEND){const p=PEND;acompanhar(p).then(r=>{const e=$("lres");if(e)e.innerHTML=msgAcomp(r,p)})}else $("lres").textContent="Você já está conectado. Escolha um concurso no mapa e toque em “Quero ser avisado”.";return}
+  if(PEND){const p=PEND;acompanhar(p).then(r=>{const e=$("lres");if(e)e.innerHTML=msgAcomp(r,p)})}else $("lres").textContent="Você já está conectado. Escolha um concurso no mapa e toque em “Receber alerta grátis por e-mail”.";return}
  $("db").innerHTML=`${back}<div class="sub" style="margin-top:8px">${esc(S2.motivo)}</div>
  <ul class="ml"><li>É grátis: 1 concurso acompanhado, sem cartão</li><li>Aviso por e-mail a cada mudança de fase</li><li>Acesso com e-mail e senha</li></ul>
  <div class="dm"><input type="email" id="mem" placeholder="Seu e-mail" aria-label="E-mail" autocomplete="email"><span class="pwb"><input type="password" id="mpw" placeholder="Crie uma senha (mínimo 8 caracteres)" aria-label="Senha" autocomplete="new-password"><button type="button" class="eye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span><span class="pwb" id="mpwb2" style="display:none"><input type="password" id="mpw2" placeholder="Repita a senha" aria-label="Repita a senha" autocomplete="new-password"><button type="button" class="eye" aria-label="Mostrar senha"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></span>
@@ -466,15 +465,15 @@ $("mais").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)
  else if(d.avise){log("avise");irConta()}
  else if(d.p){log("parceiro");b.textContent="Teste: abriria o link do parceiro"}});
 $("mno").onclick=()=>$("mais").close();
-(function(){const D={m:{v:"R$ 12,90",u:"/mês",e:"Pagamento único · sem renovação automática",c:"Até 5 concursos acompanhados",b:"Assinar Mensal por R$ 12,90",pl:"m"},a:{v:"R$ 99",u:"/ano",e:"R$ 99 à vista · economize 36% · sem renovação automática",c:"Concursos ilimitados",b:"Garantir Anual por R$ 8,25/mês",pl:"a"}};
+(function(){const D={m:{v:"R$ 12,90",u:"/mês",e:"Pagamento único · sem renovação automática",c:"Até 5 concursos acompanhados",b:"Assinar Mensal por R$ 12,90",pl:"m"},a:{v:"R$ 99",u:"/ano",e:"Só R$ 8,25/mês · R$ 99 à vista · economize 36% · sem renovação automática",c:"Concursos ilimitados",b:"Garantir Anual por R$ 8,25/mês",pl:"a"}};
 function sel(k){const d=D[k];document.querySelectorAll("#per button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.p==k));$("pm-v").textContent=d.v;$("pm-u").textContent=d.u;$("pm-e").textContent=d.e;$("pm-c").textContent=d.c;$("pm-b").textContent=d.b;$("pm-b").dataset.pl=d.pl}
 $("per").onclick=e=>{const b=e.target.closest("[data-p]");if(b)sel(b.dataset.p)}})();
 document.querySelectorAll("#planos [data-pl]").forEach(b=>b.onclick=()=>{const k=b.dataset.pl;try{if(k=="m"||k=="a")localStorage.setItem("tc_plano",k);else localStorage.removeItem("tc_plano")}catch(e){}log(k=="l"?"plivre":k=="a"?"panual":"pmon");setTab("up");$("as").textContent=k=="l"?"Crie sua conta grátis e acompanhe 1 concurso.":k=="a"?"Crie sua conta para assinar o Monitor Anual.":"Crie sua conta para assinar o Monitor.";$("aviso").scrollIntoView({behavior:"smooth",block:"center"})});
 $("mn").onclick=()=>{const o=document.querySelector("header").classList.toggle("open");$("mn").setAttribute("aria-expanded",o)};
 document.querySelector("nav").onclick=e=>{if(e.target.closest("a")){document.querySelector("header").classList.remove("open");$("mn").setAttribute("aria-expanded",false)}};
 async function carregar(){
- try{const S0="id,orgao,esfera,carreira,abrangencia,fase,previsao_meses,motivo,link_oficial,adiamentos",S1=S0+",cargos,vagas,remuneracao,remuneracao_origem,banca,requisitos,inscricoes",U=q=>SUPABASE_URL+"/rest/v1/concursos?select="+q+"&status=eq.publicado&limit=2000";let r=await fetch(U(S1),{headers:{apikey:SUPABASE_KEY}});if(!r.ok)r=await fetch(U(S0),{headers:{apikey:SUPABASE_KEY}});
-   if(!r.ok)throw new Error(r.status);CONC=await r.json();loadState="ok"}catch(e){CONC=[];loadState="error"}
+ try{const S0="id,orgao,esfera,carreira,abrangencia,fase,previsao_meses,motivo,link_oficial,adiamentos,atualizado_em",S1=S0+",cargos,vagas,remuneracao,remuneracao_origem,banca,requisitos,inscricoes",U=q=>SUPABASE_URL+"/rest/v1/concursos?select="+q+"&status=eq.publicado&limit=2000";let r=await fetch(U(S1),{headers:{apikey:SUPABASE_KEY}});if(!r.ok)r=await fetch(U(S0),{headers:{apikey:SUPABASE_KEY}});
+   if(!r.ok)throw new Error(r.status);CONC=await r.json();loadState="ok"}catch(e){CONC=[];loadState="error"} try{const ec=$("cont");if(ec&&loadState=="ok"&&CONC.length>0)ec.textContent=CONC.length+(CONC.length==1?" concurso monitorado":" concursos monitorados")+" no Brasil"}catch(x){}
  draw();det();hot();mark();renderMini()}
 carregar();
 const MODO_TESTE=false; // passe a false só em produção
