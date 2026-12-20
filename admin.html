@@ -69,7 +69,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
   <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button><button class="tab" data-t="pd">Pendências</button></div>
-  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn" id="bNovo">+ Novo Concurso</button></div></div>
+  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn o" id="bRevisar" type="button">Revisar publicados</button><button class="btn" id="bNovo">+ Novo Concurso</button></div></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
   <div id="pubPane" class="hide">
@@ -272,19 +272,20 @@ $("bNovo").onclick=()=>abrir(null);
 
 /* ---------- Buscar novidades agora (chama o Radar no Apps Script) ---------- */
 const APPS_URL="https://script.google.com/macros/s/AKfycbzmVleggHNzE0imxkCGCEIOGDFVHdHcSNhN6Zfv9BeeRkPtMuZsrMQcX_qALPfWCm1L8w/exec"; /* termina em /exec */
-$("bVarrer").onclick=async()=>{
- const b=$("bVarrer");
+async function chamarRadar(b,acao,rotulo,aviso,msgOk){
  if(APPS_URL.indexOf("https://")!=0)return flash($("mApp"),"Falta colar a URL do Apps Script no admin.html (linha APPS_URL).");
  const {data}=await db.auth.getSession();
  if(!data.session)return flash($("mApp"),"Entre novamente no painel.");
- b.disabled=true;b.textContent="Buscando…";flash($("mApp"),"Varrendo portais de notícia. Pode levar até 1 minuto.",true);
+ $("bVarrer").disabled=true;$("bRevisar").disabled=true;b.textContent="Trabalhando…";flash($("mApp"),aviso,true);
  try{
-  const r=await fetch(APPS_URL+"?acao=varrer",{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:data.session.access_token})});
+  const r=await fetch(APPS_URL+"?acao="+acao,{method:"POST",headers:{"Content-Type":"text/plain;charset=utf-8"},body:JSON.stringify({token:data.session.access_token})});
   const j=await r.json();
-  if(!j.ok)flash($("mApp"),j.erro=="nao_autorizado"?"Este e-mail não é o administrador do Radar.":"Erro na busca: "+(j.erro||"desconhecido"));
-  else{flash($("mApp"),"Busca concluída: "+j.lidas+" notícias lidas, "+j.enviados+" novas na Triagem (e no Telegram), "+j.descartadas+" ignoradas"+(j.falhas?", "+j.falhas+" fonte(s) sem resposta":"")+".",true);carregar()}
+  if(!j.ok)flash($("mApp"),j.erro=="nao_autorizado"?"Este e-mail não é o administrador do Radar.":"Erro: "+(j.erro||"desconhecido"));
+  else{flash($("mApp"),msgOk(j),true);carregar()}
  }catch(e){flash($("mApp"),"Não consegui falar com o Radar. Confira a URL e se a implantação está liberada para \"Qualquer pessoa\".")}
- b.disabled=false;b.textContent="Buscar novidades agora"};
+ $("bVarrer").disabled=false;$("bRevisar").disabled=false;b.textContent=rotulo}
+$("bVarrer").onclick=()=>chamarRadar($("bVarrer"),"varrer","Buscar novidades agora","Varrendo portais de notícia. Pode levar até 1 minuto.",j=>"Busca concluída: "+j.lidas+" notícias lidas, "+j.enviados+" concursos novos na Triagem (e no Telegram)"+(j.agrupadas?", "+j.agrupadas+" repetidas juntadas":"")+(j.jaNaTriagem?", "+j.jaNaTriagem+" já estavam na Triagem":"")+(j.falhas?", "+j.falhas+" fonte(s) sem resposta":"")+".");
+$("bRevisar").onclick=()=>chamarRadar($("bRevisar"),"revisar","Revisar publicados","Conferindo os concursos publicados. Pode levar alguns minutos.",j=>"Revisão: "+j.revisados+" de "+j.total+" concursos conferidos, "+j.avancos+" com avanço de etapa na Triagem"+(j.falhas?", "+j.falhas+" fonte(s) sem resposta":"")+"."+(j.completo?"":" Clique de novo para continuar de onde parou."));
 $("bCancel").onclick=()=>$("dlg").close();
 
 async function salvar(aprovar){
