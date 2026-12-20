@@ -28,7 +28,7 @@ const urlOk = (u) => { u = String(u || "").trim(); return /^https?:\/\//i.test(u
 const AREAS = [["seguranca", "Segurança pública"], ["educacao", "Educação"], ["tribunais", "Tribunais"], ["fiscal", "Fiscal"]];
 const NOME_FASE = ["Sem informação", "Sem sinal", "Em estudo", "Autorizado", "Edital iminente", "Edital publicado"];
 const SIT = ["Sem informação", "Sem sinal de concurso", "Órgão avalia o concurso, ainda sem autorização", "Concurso autorizado, banca ainda não contratada", "Banca contratada, edital em breve", "Edital publicado, inscrições abertas"];
-const COR = ["#6B6A63", "#4F7BA3", "#4E9A52", "#A98616", "#C4691F", "#C0372B"];
+const COR = ["#6B6A63", "#3F6C94", "#3C7A40", "#856809", "#A9560F", "#B3281D"]; // tons escuros: texto branco legível (contraste AA)
 const fase = (c) => Math.min(5, Math.max(1, parseInt(c.fase, 10) || 1));
 
 const hojeISO = new Date().toLocaleDateString("sv-SE", { timeZone: "America/Sao_Paulo" });
@@ -138,7 +138,7 @@ h1{font:700 clamp(28px,5vw,40px)/1.1 Inter,sans-serif;letter-spacing:-.03em;marg
 .fix{position:fixed;left:0;right:0;bottom:0;z-index:6;background:rgba(14,15,19,.96);border-top:1px solid var(--line);padding:10px 16px calc(10px + env(safe-area-inset-bottom))}.fix .btn{width:100%;max-width:560px;margin:0 auto;display:flex}
 @media(min-width:761px){.fix{display:none}body{padding-bottom:0}}
 </style></head><body>
-<header><div class="c hd"><a href="/"><img src="/logo.png" alt="TermoConcursos" height="44"></a><a class="btn o" href="/#mapa">Ver o mapa</a></div></header>
+<header><div class="c hd"><a href="/"><img src="/logo.webp" alt="TermoConcursos" height="44"></a><a class="btn o" href="/#mapa">Ver o mapa</a></div></header>
 <main class="c">
 <div class="hero"><h1>Concursos públicos ${esc(e.em)}</h1>
 ${selo}
