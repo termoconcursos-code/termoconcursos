@@ -161,11 +161,11 @@ document.querySelectorAll(".oh").forEach(b=>b.onclick=()=>opcao(b.dataset.o));
 $("troca").onclick=()=>{K=K=="a"?"m":"a";limparPix();plano();try{BR&&BR.unmount()}catch(e){}BR=null;if(OPT=="cc")cartao()};
 // Pix guardado (para voltar sem gerar outro)
 const SK="tc_pix";
-function lerPix(){try{const o=JSON.parse(localStorage.getItem(SK)||"null");if(o&&o.p==K&&o.u==U.id&&o.exp>Date.now())return o}catch(e){}return null}
+function lerPix(){try{const o=JSON.parse(localStorage.getItem(SK)||"null");if(o&&o.exp<=Date.now()){localStorage.removeItem(SK);return null}if(o&&o.p==K&&o.u==U.id)return o}catch(e){}return null}
 function limparPix(){try{localStorage.removeItem(SK)}catch(e){}pararTimer()}
 // polling de confirmação
 let POLL=null;
-function confirmado(){pararPoll();pararTimer();limparPix();$("okt").textContent="Tudo certo! Seu plano "+P.t+" já está ativo.";$("oks").textContent="Agora você pode monitorar "+P.ok+" com alertas automáticos de edital.";$("okc").textContent=OPT=="cc"?"Na fatura do cartão, a compra aparecerá como TERMOCONCURSOS.":"";tela("ok")}
+function confirmado(){pararPoll();pararTimer();limparPix();try{sessionStorage.removeItem("tc_cpf")}catch(e){}$("okt").textContent="Tudo certo! Seu plano "+P.t+" já está ativo.";$("oks").textContent="Agora você pode monitorar "+P.ok+" com alertas automáticos de edital.";$("okc").textContent=OPT=="cc"?"Na fatura do cartão, a compra aparecerá como TERMOCONCURSOS.":"";tela("ok")}
 async function checar(){const t=ms(await perfil());if(t>ate0&&t>Date.now()){confirmado();return true}return false}
 function aguardar(){pararPoll();let n=0;POLL=setInterval(async()=>{n++;if(await checar())return;if(n>900)pararPoll()},4000)}
 function pararPoll(){if(POLL){clearInterval(POLL);POLL=null}}
