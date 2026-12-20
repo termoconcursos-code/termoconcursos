@@ -120,6 +120,17 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="f"><label for="prv">Previsão (meses)</label><input id="prv" maxlength="60" placeholder="Ex.: 5 a 8 meses"></div>
   </div>
   <div class="f"><label for="mot">Motivo (1 linha)</label><input id="mot" maxlength="240"></div>
+  <div class="f"><label for="cgo">Cargos e escolaridade</label><input id="cgo" maxlength="160" placeholder="Ex.: Soldado (nível médio)"></div>
+  <div class="g2">
+   <div class="f"><label for="rem">Remuneração inicial</label><input id="rem" maxlength="40" placeholder="Ex.: R$ 4.500,00"></div>
+   <div class="f"><label for="rori">Origem da remuneração</label><select id="rori"><option value="">—</option><option value="edital">Edital atual</option><option value="ultimo_edital">Ref. último edital</option><option value="carreira">Ref. carreira (com fonte)</option></select></div>
+  </div>
+  <div class="g2">
+   <div class="f"><label for="vag">Vagas</label><input id="vag" maxlength="80" placeholder="Ex.: 1.000 + cadastro reserva"></div>
+   <div class="f"><label for="ban">Banca</label><input id="ban" maxlength="60" placeholder="Ex.: FGV"></div>
+  </div>
+  <div class="f"><label for="req">Exigências específicas</label><input id="req" maxlength="160" placeholder="Ex.: CNH B · até 35 anos · TAF"></div>
+  <div class="f"><label for="ins">Inscrições (só edital publicado)</label><input id="ins" maxlength="80" placeholder="Ex.: 10/01 a 10/02/2027"></div>
   <div class="g2">
    <div class="f"><label for="lnk">Link oficial</label><input id="lnk" type="url" placeholder="https://" required></div>
    <div class="f"><label for="adi">Adiamentos</label><input id="adi" type="number" min="0" value="0"></div>
@@ -434,6 +445,7 @@ function abrir(c){editId=c?c.id:null;
  $("org").value=c?c.orgao||"":"";$("fas").value=c?Math.min(5,Math.max(1,c.fase|0||1)):1;
  $("prv").value=c?c.previsao_meses||"":"";$("mot").value=c?c.motivo||"":"";
  $("lnk").value=c?c.link_oficial||"":"";$("adi").value=c?c.adiamentos|0:0;
+ $("cgo").value=c?c.cargos||"":"";$("rem").value=c?c.remuneracao||"":"";$("rori").value=c?c.remuneracao_origem||"":"";$("vag").value=c?c.vagas||"":"";$("ban").value=c?c.banca||"":"";$("req").value=c?c.requisitos||"":"";$("ins").value=c?c.inscricoes||"":"";
  $("abr").value="FEDERAL";$("car").value="seguranca";$("esf").value="seguranca";$("sta").value="pendente";
  flash($("mDlg"),"");$("dlg").showModal()}
 $("bNovo").onclick=()=>abrir(null);
@@ -459,7 +471,9 @@ $("bCancel").onclick=()=>$("dlg").close();
 async function salvar(aprovar){
  if(!$("fForm").reportValidity())return;
  const lnk=$("lnk").value.trim();if(!/^https?:\/\//i.test(lnk))return flash($("mDlg"),"O link oficial deve começar com http:// ou https://");
- const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim()||null,link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),atualizado_em:new Date().toISOString()};
+ const d={orgao:$("org").value.trim(),fase:+$("fas").value,previsao_meses:$("prv").value.trim()||null,motivo:$("mot").value.trim()||null,link_oficial:lnk,adiamentos:Math.max(0,parseInt($("adi").value,10)||0),cargos:$("cgo").value.trim()||null,remuneracao:$("rem").value.trim()||null,remuneracao_origem:$("rori").value||null,vagas:$("vag").value.trim()||null,banca:$("ban").value.trim()||null,requisitos:$("req").value.trim()||null,inscricoes:$("ins").value.trim()||null,atualizado_em:new Date().toISOString()};
+ if(d.remuneracao&&!d.remuneracao_origem)return flash($("mDlg"),"Informe a origem da remuneração (edital, último edital ou carreira).");
+ if(!d.remuneracao)d.remuneracao_origem=null;
  let r;
  if(editId){const ex=TODOS.find(x=>String(x.id)==String(editId));
   if(ex){if(+ex.fase!=d.fase){if($("nv").checked){const q=await db.rpc("admin_corrigir_fase",{p_id:editId,p_fase:d.fase});if(q.error)return flash($("mDlg"),"Erro: "+q.error.message)}
