@@ -177,6 +177,8 @@ const _TIPOS = [
   [/auditor(?:es)?[- ]fiscal|fisco/i, "Auditor Fiscal", "fiscal", "est"],
   [/\bcgu\b/i, "CGU", "fiscal", "fed"],
   [/procuradoria/i, "Procuradoria", "fiscal", "est"],
+  [/ebserh/i, "EBSERH", "saude", "fed"],
+  [/secretaria (?:municipal |estadual |de estado )?d[ae] sa[uú]de|\bsesa\b|\bsesau\b|\bses[- ]?(?:ac|al|ap|am|ba|ce|df|es|go|ma|mt|ms|mg|pa|pb|pr|pe|pi|rj|rn|rs|ro|rr|sc|sp|se|to)\b/i, "Secretaria de Saúde", "saude", "est"],
   [/prefeitura/i, "Prefeitura", null, "pref"],
   [/magist[eé]rio|professores?/i, "Magistério", "educacao", "est"]
 ];
@@ -255,8 +257,8 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const FASES=["","Sem sinal","Em estudo","Autorizado","Edital iminente","Edital publicado"];
 const BADGE=["","#4F7BA3","#4E9A52","#A98616","#C4691F","#C0372B"];
 const UFS=["AC","AL","AM","AP","BA","CE","DF","ES","GO","MA","MG","MS","MT","PA","PB","PE","PI","PR","RJ","RN","RO","RR","RS","SC","SE","SP","TO"];
-const CARR=["seguranca","educacao","tribunais","fiscal"];
-const CARRN={seguranca:"Segurança",educacao:"Educação",tribunais:"Tribunais",fiscal:"Fiscal",policial:"Policial (antigo)",militar:"Militar (antigo)",bombeiro:"Bombeiro (antigo)",administrativo:"Administrativo (antigo)",bancario:"Bancário (antigo)"};
+const CARR=["seguranca","educacao","tribunais","fiscal","saude"];
+const CARRN={seguranca:"Segurança",educacao:"Educação",tribunais:"Tribunais",fiscal:"Fiscal",saude:"Saúde",policial:"Policial (antigo)",militar:"Militar (antigo)",bombeiro:"Bombeiro (antigo)",administrativo:"Administrativo (antigo)",bancario:"Bancário (antigo)"};
 let FILA=[],PUBS=[],TODOS=[],editId=null;
 
 $("abr").innerHTML=["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
