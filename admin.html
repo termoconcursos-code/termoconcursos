@@ -68,7 +68,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Concursos publicados</div><div class="n" id="mPub">–</div></div>
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
-  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button><button class="tab" data-t="pd">Pendências</button></div>
+  <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="in">Interação</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button><button class="tab" data-t="pd">Pendências</button></div>
   <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn o" id="bRevisar" type="button">Revisar publicados</button><button class="btn o" id="bPad" type="button">Padronizar nomes</button><button class="btn" id="bNovo">+ Novo Concurso</button></div></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
@@ -86,6 +86,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="it"><b>Baixa</b> · Extrair as 4 imagens em base64 para arquivos WebP. Corrigir o contraste dos selos de fase e o foco do campo de busca. Criar e-mail exclusivo do admin. Hospedar o supabase-js ou usar SRI. Pedir revisão de um advogado nos Termos e na Política.</div>
   </div></div>
   <div id="pnPane" class="hide"><div class="metrics" id="pnK"></div><div class="list" id="pnG"></div></div>
+  <div id="inPane" class="hide"><div class="row" style="justify-content:flex-start;margin-bottom:14px"><button class="btn" data-p="dia">Hoje</button><button class="btn o" data-p="semana">Semana</button><button class="btn o" data-p="mes">Mês</button><button class="btn o" id="inRef">Atualizar</button></div><div class="metrics" id="inK"></div><div class="list" id="inG"></div></div>
   <div id="usPane" class="hide"><div class="flt" style="grid-template-columns:1fr auto"><input id="uBusca" placeholder="Buscar por e-mail" aria-label="Buscar por e-mail"><button class="btn o" id="uBt" type="button">Buscar</button></div><div class="list" id="usList"></div></div>
  </div>
 </div>
@@ -304,10 +305,10 @@ $("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL
 ["qBusca","qAbr","qSta"].forEach(i=>$(i).addEventListener("input",renderPub));
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
- [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["usPane","us"],["tePane","te"],["pdPane","pd"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
- $("bar").classList.toggle("hide",t=="pn"||t=="us"||t=="te"||t=="pd");flash($("mApp"),"");
+ [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["inPane","in"],["usPane","us"],["tePane","te"],["pdPane","pd"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
+ $("bar").classList.toggle("hide",t=="pn"||t=="in"||t=="us"||t=="te"||t=="pd");flash($("mApp"),"");
  $("tTitle").textContent=t=="tri"?"Triagem":"Publicados";$("tSub").textContent=t=="tri"?"Registros pendentes vindos do radar, do Telegram ou do painel":"Concursos no ar e ocultos";
- if(t=="pn")painel();if(t=="us")usuarios();if(t=="te")rbInit()});
+ if(t=="pn")painel();if(t=="in")interacao();if(t=="us")usuarios();if(t=="te")rbInit()});
 
 
 /* ---------- Padronizar nomes: troca manchete por "Órgão (UF)" e põe o fato em "situação" ---------- */
@@ -379,6 +380,26 @@ async function painel(){const {data,error}=await db.rpc("admin_resumo",{p_dias:3
  const pl=data.planos||{},fs=data.fases||{};
  $("pnK").innerHTML=`<div class="card"><div class="k">Usuários cadastrados</div><div class="n">${data.usuarios}</div><div class="sub">${Object.keys(pl).map(k=>esc(k)+": "+pl[k]).join(" · ")}</div></div><div class="card"><div class="k">Acompanhamentos</div><div class="n">${data.acompanhamentos}</div></div><div class="card"><div class="k">Avisos enviados (7 dias)</div><div class="n">${data.avisos7}</div><div class="sub">Último envio: ${data.ult_aviso?esc(new Date(data.ult_aviso).toLocaleString("pt-BR")):"nenhum"}</div></div>`;
  $("pnG").innerHTML=bars("Cadastros por dia",data.cadastros,"#4E9A52")+bars("Visitas por dia",data.visitas,"#4F7BA3")+bars("Novos acompanhamentos por dia",data.acomp,"#A98616")+`<div class="card"><div class="k">Concursos publicados por fase</div>${[5,4,3,2,1].map(f=>`<div class="row" style="margin-top:8px"><span>${f} · ${FASES[f]}</span><b>${fs[f]||0}</b></div>`).join("")}</div>`}
+/* ---------- Interação ---------- */
+let INPER="semana";
+const EVT={busca:"Buscou",busca_vazia:"Buscou sem resultado",estado:"Abriu o estado",mais:"Abriu “saiba mais”",avise:"Quero ser avisado",cadastro_ok:"Criou conta",pagamento_ok:"Pagou"};
+function dur(s){s=Math.round(+s||0);return s>=60?Math.floor(s/60)+"min "+(s%60)+"s":s+"s"}
+function lista(t,a,fv,fn){return `<div class="card"><div class="k">${t}</div>${a&&a.length?a.map(x=>`<div class="row" style="margin-top:8px"><span>${esc(String(fv?fv(x.v):x.v))}</span><b>${fn?fn(x.n):x.n}</b></div>`).join(""):`<div class="sub" style="margin-top:8px">Sem dados no período</div>`}</div>`}
+function vsAnt(v,a){if(!a)return v?"sem período anterior para comparar":"";const p=Math.round((v-a)/a*100);return (p>0?"+":"")+p+"% vs período anterior ("+a+")"}
+async function interacao(){const {data,error}=await db.rpc("admin_interacao",{p_periodo:INPER});
+ if(error)return flash($("mApp"),"Erro na interação: "+error.message);
+ document.querySelectorAll("#inPane [data-p]").forEach(b=>b.className=b.dataset.p==INPER?"btn":"btn o");
+ const f=data.funil||{},v=f.visitou||0;
+ const passos=[["Visitou o site",f.visitou],["Explorou (busca, estado ou área)",f.explorou],["Abriu “saiba mais”",f.abriu],["Clicou em “quero ser avisado”",f.avise],["Criou conta",f.cadastro],["Foi ao checkout",f.checkout],["Gerou o Pix",f.pix],["Pagou",f.pago]];
+ const soma=(data.serie||[]).reduce((q,x)=>q+x.n,0);
+ const graf=bars(INPER=="dia"?"Visitantes por hora":"Visitantes por dia",data.serie,"#4F7BA3").replace(" · total "+soma,"");
+ $("inK").innerHTML=`<div class="card"><div class="k">Online agora</div><div class="n">${data.online}</div><div class="sub">ativos nos últimos 5 minutos</div></div><div class="card"><div class="k">Visitantes</div><div class="n">${data.visitantes}</div><div class="sub">${esc(vsAnt(data.visitantes,data.visitantes_ant))}</div></div><div class="card"><div class="k">Tempo médio no site</div><div class="n">${dur(data.tempo_medio)}</div><div class="sub">por visitante no período</div></div>`;
+ $("inG").innerHTML=graf+`<div class="card"><div class="k">Funil (visitantes únicos)</div>${passos.map(([t,n])=>{const p=v?Math.round((n||0)/v*100):0;return `<div style="margin-top:10px"><div class="row"><span>${t}</span><b>${n||0} · ${p}%</b></div><div style="height:6px;border-radius:4px;background:var(--line);margin-top:4px"><div style="height:6px;border-radius:4px;background:var(--red);width:${p}%"></div></div></div>`}).join("")}</div>`
+ +lista("Estados mais clicados",data.estados)+lista("Áreas mais clicadas",data.areas)+lista("Concursos mais abertos",data.concursos)+lista("O que buscaram",data.buscas)+lista("Buscas sem resultado",data.buscas_vazias)+lista("Tempo por seção da página",data.secoes,null,dur)+lista("Dispositivos",data.dispositivos)+lista("Origem do tráfego",data.origens)
+ +lista("Agora (última hora)",(data.recentes||[]).map(x=>({v:new Date(x.t).toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"})+" · "+(EVT[x.tipo]||x.tipo)+(x.v?" · "+x.v:"")+(x.dev?" ("+x.dev+")":""),n:""})))}
+$("inPane").onclick=e=>{const b=e.target.closest("[data-p]");if(b){INPER=b.dataset.p;interacao()}};
+$("inRef").onclick=()=>interacao();
+setInterval(()=>{if(!$("inPane").classList.contains("hide")&&!document.hidden)interacao()},30000);
 let USERS=[];
 async function usuarios(){const {data,error}=await db.rpc("admin_usuarios",{p_busca:$("uBusca").value.trim()||null});
  if(error)return flash($("mApp"),"Erro: "+error.message);USERS=data||[];
@@ -540,7 +561,7 @@ rbT("Dados","Visitante não enxerga rascunhos nem ocultos",async()=>{const r=awa
 /* Segurança: o que um visitante sem login NÃO pode fazer */
 ["perfis","pagamentos_mp","acompanhamentos","visitas"].forEach(t=>rbT("Segurança","Visitante não lê a tabela "+t,async()=>{
  const r=await rbRest("/rest/v1/"+t+"?select=*&limit=1");const j=await rbJson(r);rbOk(!(r.ok&&Array.isArray(j)&&j.length),"dados de "+t+" estão visíveis sem login!")}));
-[["admin_resumo",{p_dias:7}],["admin_usuarios",{p_busca:null}],["admin_plano",{p_user:RBZERO,p_plano:"livre",p_ate:null}],["admin_excluir_usuario",{p_user:RBZERO}]].forEach(([fn,body])=>rbT("Segurança","Visitante não executa "+fn,async()=>{
+[["admin_resumo",{p_dias:7}],["admin_interacao",{p_periodo:"semana"}],["admin_usuarios",{p_busca:null}],["admin_plano",{p_user:RBZERO,p_plano:"livre",p_ate:null}],["admin_excluir_usuario",{p_user:RBZERO}]].forEach(([fn,body])=>rbT("Segurança","Visitante não executa "+fn,async()=>{
  const r=await rbRest("/rest/v1/rpc/"+fn,{method:"POST",body:JSON.stringify(body)});rbOk(r.status>=400,"a função respondeu HTTP "+r.status+" sem login!")}));
 
 /* Funções do Supabase (pagamento) */
