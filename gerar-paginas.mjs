@@ -51,7 +51,7 @@ function card(c) {
 <div class="dt"><div><div class="k">Situação</div>${esc(SIT[f])}</div>
 ${c.motivo ? `<div><div class="k">O que está acontecendo</div>${esc(c.motivo)}</div>` : ""}
 ${ad > 0 ? `<div class="k" style="color:#ff8a8a">Adiado ${ad} ${ad === 1 ? "vez" : "vezes"}</div>` : ""}
-<div class="ac"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a>${u ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>` : ""}</div></div></details>`;
+<div class="ac"><a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a>${u ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>` : ""}</div></div></details>`;
 }
 
 // Medição anônima, no mesmo formato do index.html (tabela eventos, sem IP/e-mail). Respeita "Ignorar minhas visitas".
@@ -143,7 +143,7 @@ h1{font:700 clamp(28px,5vw,40px)/1.1 Inter,sans-serif;letter-spacing:-.03em;marg
 <div class="hero"><h1>Concursos públicos ${esc(e.em)}</h1>
 ${selo}
 <p class="lead">${esc(resumo)}</p>
-<a class="btn" href="/#aviso" data-av="1">Quero ser avisado</a></div>
+<a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a></div>
 ${lista}
 ${federais}
 ${faq}
@@ -151,7 +151,7 @@ ${faq}
 <div class="sub">O termômetro reflete o andamento oficial registrado até aqui e não garante a publicação do edital. Dados atualizados em ${br(hojeISO)}.</div>
 <div class="foot">© 2026 TermoConcursos. Portal informativo independente; as informações vêm de fontes públicas oficiais. · <a href="/termos.html" style="text-decoration:underline">Termos de Uso</a> · <a href="/privacidade.html" style="text-decoration:underline">Política de Privacidade</a></div>
 </main>
-<div class="fix"><a class="btn" href="/#aviso" data-av="1">Quero ser avisado grátis</a></div>
+<div class="fix"><a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a></div>
 ${medicao(e)}
 </body></html>
 `;
