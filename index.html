@@ -393,7 +393,7 @@ const LIVRE=1;let ORG_MAIS="",ST={},LOG={};try{LOG=JSON.parse(localStorage.getIt
 const LB=[["mais","saiba mais"],["estuda","já estudo"],["comeca","quero começar"],["avise","quero ser avisado"],["parceiro","parceiro"],["plivre","plano livre"],["pmon","plano monitor"],["panual","plano anual"]];
 /* ---- Métricas anônimas de uso: sem IP, sem e-mail, sem CPF (ver Política de Privacidade) ---- */
 const TCA=(()=>{
- const off=()=>{try{return MODO_TESTE||navigator.webdriver}catch(e){return true}};
+ const off=()=>{try{return MODO_TESTE||navigator.webdriver||localStorage.getItem("tc_eu")=="1"}catch(e){return true}};
  const sid=()=>{try{let i=sessionStorage.getItem("tc_s");if(!i){i=crypto.randomUUID();sessionStorage.setItem("tc_s",i)}return i}catch(e){return null}};
  const dev=()=>innerWidth<=760?"mobile":"desktop";
  const org=()=>{try{const u=new URLSearchParams(location.search).get("utm_source");if(u)return u.slice(0,40).toLowerCase();if(!document.referrer)return"direto";const h=new URL(document.referrer).hostname.replace(/^www\./,"");return h===location.hostname.replace(/^www\./,"")?"interno":h.slice(0,60)}catch(e){return"direto"}};
