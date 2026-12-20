@@ -307,6 +307,7 @@ function msgErro(r,j){const c=String(j.error_code||j.code||""),t=String(j.msg||j
  if(c=="weak_password")return"Senha fraca. Use no mínimo 8 caracteres, combinando letras e números.";
  if(c=="signup_disabled")return"O cadastro está temporariamente indisponível.";
  return"Não foi possível concluir a operação. Tente novamente em instantes."}
+const VERSAO_CONSENTIMENTO="2026-12-20"; // mude junto com a "Última atualização" da Política
 async function autenticar(up,v,pw,m,b,pw2){
  if(!/^\S+@\S+\.\S+$/.test(v)){m.textContent="Informe um e-mail válido.";return}
  if(up&&pw.length<8){m.textContent="A senha deve ter no mínimo 8 caracteres.";return}
@@ -317,7 +318,7 @@ async function autenticar(up,v,pw,m,b,pw2){
  try{
   if(up){
    if(PEND){try{localStorage.setItem("tc_pend",JSON.stringify(PEND))}catch(x){}}
-   const r=await fetch(SUPABASE_URL+"/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:hd,body:JSON.stringify({email:v,password:pw,data:{consentimento_lgpd:true,consentimento_em:new Date().toISOString()}})});
+   const r=await fetch(SUPABASE_URL+"/auth/v1/signup?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:hd,body:JSON.stringify({email:v,password:pw,data:{consentimento_lgpd:true,consentimento_em:new Date().toISOString(),consentimento_versao:VERSAO_CONSENTIMENTO}})});
    const j=await r.json().catch(()=>({}));
    if(r.ok&&j.access_token){guardarSessao(j);location.reload();return}
    if(r.ok){m.textContent=(j.identities&&!j.identities.length)||(j.user&&j.user.identities&&!j.user.identities.length)?"Este e-mail já possui cadastro. Use Entrar ou redefina sua senha.":"Enviamos uma mensagem de confirmação para "+v+". Abra o e-mail e confirme o cadastro para acessar sua conta. Verifique também a caixa de spam."}
