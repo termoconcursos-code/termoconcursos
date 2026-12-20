@@ -505,7 +505,7 @@ const rbRest=(path,opt={})=>fetch(SUPABASE_URL+path,{...opt,headers:{apikey:SUPA
 const rbJson=async r=>{try{return await r.json()}catch(x){return null}};
 let rbPub=null;
 async function rbPubs(){
- if(!rbPub){const r=await rbRest("/rest/v1/concursos?select=id,orgao,abrangencia,fase,link_oficial,atualizado_em,status&status=eq.publicado&limit=2000");
+ if(!rbPub){const r=await rbRest("/rest/v1/concursos?select=id,orgao,abrangencia,fase,carreira,motivo,link_oficial,atualizado_em,status,cargos,vagas,banca,remuneracao,remuneracao_origem,inscricoes&status=eq.publicado&limit=2000");
   rbPub={status:r.status,rows:await rbJson(r)}}
  return rbPub}
 const rbTok=async()=>{const {data}=await db.auth.getSession();return data.session&&data.session.access_token};
@@ -579,6 +579,35 @@ rbT("Dados","Todos têm link oficial válido",async()=>{const l=(await rbPubs())
 rbT("Dados","Sem concursos repetidos (órgão + abrangência)",async()=>{const l=(await rbPubs()).rows||[],v={},d=[];l.forEach(c=>{const k=norm(c.orgao)+"|"+c.abrangencia;if(v[k])d.push(c.orgao);v[k]=1});rbOk(!d.length,"repetidos: "+d.slice(0,3).join("; "))});
 rbT("Dados","Há atualização nos últimos 7 dias",async()=>{const l=(await rbPubs()).rows||[];const m=Math.max(0,...l.map(c=>+new Date(c.atualizado_em)||0));rbWarn(Date.now()-m<7*864e5,"a última atualização foi em "+(m?new Date(m).toLocaleDateString("pt-BR"):"data desconhecida"))});
 rbT("Dados","Visitante não enxerga rascunhos nem ocultos",async()=>{const r=await rbRest("/rest/v1/concursos?select=id&status=in.(pendente,oculto)&limit=1");const j=await rbJson(r);rbWarn(!(r.ok&&Array.isArray(j)&&j.length),"visitantes conseguem ler registros pendentes ou ocultos")});
+
+/* Qualidade dos dados e regressões: tudo que a auditoria de 20/12/2026 achou virou teste fixo */
+const rbLista=(l,n=4)=>l.slice(0,n).map(c=>c.orgao).join("; ")+(l.length>n?" e mais "+(l.length-n):"");
+const rbSiglas=/\b(PC|PM|CBM|TJ|TRT|SEDUC|SEFAZ|SEE|SEED|SED|SEDU|SEAP)\b/g;
+rbT("Qualidade","Um órgão por cartão (sem PC e PM juntos)",async()=>{const l=(await rbPubs()).rows||[];const m=l.filter(c=>(String(c.orgao||"").match(rbSiglas)||[]).length>=2);
+ rbOk(!m.length,m.length+" cartão(ões) com 2 órgãos: "+rbLista(m)+". No plano Livre isso conta como 1 concurso e vira brecha")});
+rbT("Qualidade","Estado escrito no nome bate com o estado do cartão",async()=>{const l=(await rbPubs()).rows||[];const re=new RegExp("\\b("+UFS.join("|")+")\\b","g");
+ const m=l.filter(c=>{if(c.abrangencia=="FEDERAL")return false;const t=String(c.orgao||"").match(re)||[];return t.length&&t.some(x=>x!=c.abrangencia)});
+ rbOk(!m.length,m.length+" com estado trocado: "+rbLista(m))});
+rbT("Qualidade","Cobertura: todo estado tem Polícia Civil, Polícia Militar, Bombeiros, Educação, Tribunal e Fiscal",async()=>{const l=(await rbPubs()).rows||[];const f=[];
+ UFS.forEach(u=>{const x=l.filter(c=>c.abrangencia==u),n=k=>x.filter(c=>c.carreira==k).length;
+  const faltas=[];if(n("seguranca")<3)faltas.push("segurança ("+n("seguranca")+" de 3)");if(!n("educacao"))faltas.push("educação");if(!n("fiscal"))faltas.push("fiscal");if(!n("tribunais"))faltas.push("tribunal");
+  if(faltas.length)f.push(u+": falta "+faltas.join(", "))});
+ rbOk(!f.length,f.length+" estado(s) incompleto(s): "+f.slice(0,4).join(" | "))});
+rbT("Qualidade","Remuneração sempre vem com a origem (edital, último edital ou carreira)",async()=>{const l=(await rbPubs()).rows||[];const m=l.filter(c=>String(c.remuneracao||"").trim()&&!c.remuneracao_origem);rbOk(!m.length,m.length+" sem origem: "+rbLista(m))});
+rbT("Qualidade","Edital publicado (fase 5) tem a ficha preenchida",async()=>{const l=(await rbPubs()).rows||[];const m=l.filter(c=>c.fase==5&&!(String(c.cargos||"").trim()&&String(c.vagas||"").trim()&&String(c.banca||"").trim()));
+ rbWarn(!m.length,m.length+" de "+l.filter(c=>c.fase==5).length+" em fase 5 sem cargos, vagas ou banca, ex.: "+rbLista(m))});
+rbT("Qualidade","Fase 5 com inscrições encerradas (confira se ainda é fase 5)",async()=>{const l=(await rbPubs()).rows||[];const m=l.filter(c=>c.fase==5&&/^encerrad/i.test(String(c.inscricoes||"").trim()));
+ rbWarn(!m.length,m.length+" cartão(ões): "+rbLista(m))});
+rbT("Qualidade","Fase 2 a 5 tem o texto \"O que está acontecendo\"",async()=>{const l=(await rbPubs()).rows||[];const m=l.filter(c=>c.fase>=2&&!String(c.motivo||"").trim());rbWarn(!m.length,m.length+" sem texto, ex.: "+rbLista(m))});
+rbT("Qualidade","Fase 4 e 5 atualizadas nos últimos 90 dias",async()=>{const l=(await rbPubs()).rows||[];const lim=Date.now()-90*864e5;const m=l.filter(c=>c.fase>=4&&(+new Date(c.atualizado_em)||0)<lim);rbWarn(!m.length,m.length+" parado(s) há mais de 90 dias: "+rbLista(m))});
+rbT("Qualidade","Link oficial é do órgão, e não só o portal do estado",async()=>{const l=(await rbPubs()).rows||[];const m=l.filter(c=>c.fase>=2&&/^https?:\/\/(www\.)?[a-z]{2}\.gov\.br\/?$/i.test(String(c.link_oficial||"").trim()));rbWarn(!m.length,m.length+" com link genérico do estado, ex.: "+rbLista(m))});
+rbT("Qualidade","Página inicial não diz \"inscrições abertas\" para todo edital publicado",async()=>{const t=(await rbPage("index.html")).txt;rbOk(!/Edital publicado, inscrições abertas/.test(t),"o texto fixo da fase 5 voltou")});
+rbT("Qualidade","Ficha não repete a etiqueta \"Edital publicado\"",async()=>{const t=(await rbPage("index.html")).txt;rbOk(!/:`<div class="pn">Edital publicado<\/div>`/.test(t),"a linha repetida voltou")});
+rbT("Interface","Página inicial carrega todas as imagens (logo e termômetro)",async()=>{
+ const fr=document.createElement("iframe");fr.style.cssText="position:fixed;left:-9999px;width:420px;height:800px;border:0";fr.src="index.html?robo="+Date.now();document.body.appendChild(fr);
+ try{await new Promise((ok,rj)=>{fr.onload=ok;setTimeout(()=>rj(new Error("a página inicial não terminou de carregar")),9000)});await new Promise(r=>setTimeout(r,2500));
+  const d=fr.contentDocument,im=[...d.images];rbOk(im.length>0,"nenhuma imagem encontrada");const q=im.filter(i=>!(i.complete&&i.naturalWidth>0));rbOk(!q.length,q.length+" imagem(ns) quebrada(s): "+q.slice(0,2).map(i=>(i.currentSrc||i.src||"").slice(0,60)).join(", "))}
+ finally{fr.remove()}});
 
 /* Segurança: o que um visitante sem login NÃO pode fazer */
 ["perfis","pagamentos_mp","acompanhamentos","visitas"].forEach(t=>rbT("Segurança","Visitante não lê a tabela "+t,async()=>{
