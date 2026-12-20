@@ -73,7 +73,7 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
   <div id="pubPane" class="hide">
-   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select></div>
+   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select><select id="qFase" aria-label="Fase"><option value="">Todas as fases</option><option value="5">5 · Edital publicado</option><option value="4">4 · Edital iminente</option><option value="3">3 · Autorizado</option><option value="2">2 · Em estudo</option><option value="1">1 · Sem sinal</option></select><button class="btn o" id="bCopiar" type="button">Copiar lista para revisão</button></div>
    <div class="list" id="pubList"></div>
   </div>
   <div id="tePane" class="hide"><div class="row" style="margin-bottom:16px"><div><h2>Teste robô</h2><div class="sub">Confere páginas, textos, preços, dados, segurança e pagamento. Só lê, não cobra nada.</div></div><div class="acts" style="align-items:center"><span class="sub" id="rbProg"></span><button class="btn" id="rbGo" type="button">Rodar testes</button></div></div><div class="list" id="rbOut"></div></div>
@@ -309,15 +309,16 @@ function render(){
   <div class="acts"><button class="btn ok sm" data-a="ap" data-id="${esc(c.id)}">Aprovar</button><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join("")
   :'<div class="card sub">Nenhum registro pendente.</div>'}
 
-function renderPub(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value;
- const l=TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st));
+function renderPub(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value,fz=$("qFase").value;
+ const l=TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st)&&(!fz||(Math.min(5,Math.max(1,c.fase|0||1))==+fz)));
  $("pubList").innerHTML=l.length?l.map(c=>{const f=Math.min(5,Math.max(1,c.fase|0||1)),o=c.status=="oculto";
   return `<div class="card it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${f} · ${FASES[f]}</span></div>
   <div class="tags"><span class="tg">${esc(c.abrangencia)}</span><span class="tg">${esc(CARRN[c.carreira]||c.carreira)}</span>${o?'<span class="tg" style="color:#ff8a8a">oculto</span>':'<span class="tg" style="color:var(--ok)">no ar</span>'}</div>
   <div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>
   <div class="acts"><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn ok sm" data-a="${o?"sh":"hd"}" data-id="${esc(c.id)}">${o?"Reexibir":"Ocultar"}</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join(""):'<div class="card sub">Nenhum concurso encontrado.</div>'}
 $("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
-["qBusca","qAbr","qSta"].forEach(i=>$(i).addEventListener("input",renderPub));
+["qBusca","qAbr","qSta","qFase"].forEach(i=>$(i).addEventListener("input",renderPub));
+$("bCopiar").onclick=async()=>{const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value,fz=$("qFase").value;const l=TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st)&&(!fz||(Math.min(5,Math.max(1,c.fase|0||1))==+fz)));const q=v=>'"'+String(v==null?"":v).replace(/"/g,"''").replace(/\s+/g," ")+'"';const h="orgao,uf,fase,situacao_no_site,cargos,vagas,banca,inscricoes,link";const r=l.map(c=>[c.orgao,c.abrangencia,c.fase,c.motivo,c.cargos,c.vagas,c.banca,c.inscricoes,c.link_oficial].map(q).join(","));const txt=h+"\n"+r.join("\n");try{await navigator.clipboard.writeText(txt);alert(l.length+" concursos copiados.")}catch(e){prompt("Copie (Ctrl+C):",txt)}};
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
  [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["inPane","in"],["usPane","us"],["tePane","te"],["pdPane","pd"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
