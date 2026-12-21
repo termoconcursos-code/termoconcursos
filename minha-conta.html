@@ -240,4 +240,14 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();c
   render();
  }catch(x){$("v").innerHTML='<h1>Painel de acompanhamento</h1><div class="card"><div class="sub">Não foi possível carregar seus dados no momento. Tente novamente em instantes.</div></div>'}
 })();
-</script></body></html>
+</script><script>
+// Suporte: mailto falha em quem não tem app de e-mail configurado; mostra opções
+document.addEventListener("click",function(e){var a=e.target.closest('a[href^="mailto:"]');if(!a||a.closest("#sup"))return;e.preventDefault();
+var m="contato@termoconcursos.com.br",s="Suporte TermoConcursos",o=document.getElementById("sup");if(o)o.remove();
+o=document.createElement("div");o.id="sup";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px";
+var b='display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font:600 15px sans-serif;text-align:center;text-decoration:none;cursor:pointer';
+o.innerHTML='<div role="dialog" aria-label="Suporte" style="background:#17181c;color:#fff;border-radius:14px;padding:20px;max-width:340px;width:100%;font:15px sans-serif"><strong>Suporte</strong><p style="word-break:break-all">'+m+'</p><button type="button" data-c style="'+b+'">Copiar e-mail</button><a target="_blank" rel="noopener" style="'+b+'" href="https://mail.google.com/mail/?view=cm&to='+m+'&su='+encodeURIComponent(s)+'">Escrever no Gmail</a><a style="'+b+'" href="mailto:'+m+'?subject='+encodeURIComponent(s)+'">Abrir app de e-mail</a><button type="button" data-x style="'+b+'">Fechar</button></div>';
+o.onclick=function(v){if(v.target===o||v.target.closest("[data-x]"))o.remove();var c=v.target.closest("[data-c]");if(c)navigator.clipboard.writeText(m).then(function(){c.textContent="Copiado"},function(){c.textContent="Selecione o e-mail e copie"})};
+document.body.appendChild(o)},true);
+</script>
+</body></html>
