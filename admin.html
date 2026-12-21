@@ -45,6 +45,13 @@ dialog{background:var(--card);color:var(--ink);border:1px solid var(--line);bord
 dialog::backdrop{background:rgba(0,0,0,.7)}
 .tabs{display:flex;gap:8px;margin-bottom:16px;border-bottom:1px solid var(--line)}.tab{background:none;border:0;border-bottom:2px solid transparent;color:var(--mute);font:600 15px Inter,sans-serif;padding:10px 14px;min-height:44px;cursor:pointer}.tab.on{color:var(--ink);border-color:var(--red)}.flt{display:grid;grid-template-columns:2fr 1fr 1fr;gap:12px;margin-bottom:16px}
 @media(max-width:700px){.flt{grid-template-columns:1fr}.metrics{grid-template-columns:1fr}.g2{grid-template-columns:1fr}.c{padding:0 16px}}
+
+.tabs{overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}.tabs::-webkit-scrollbar{display:none}.tab{flex:0 0 auto;white-space:nowrap}
+html,body{max-width:100%;overflow-x:hidden}
+.hd .c>div:first-child{min-width:0}#who{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec{display:flex;align-items:center;gap:8px;margin:16px 0 0;font-weight:700}.sec .ct{font-size:12px;color:var(--mute);font-weight:600;border:1px solid var(--line);border-radius:99px;padding:1px 8px}
+.card.pr{border-color:#2E5A3A}.card.aj{border-color:#6B5A1E}.pb{color:#E5C566;font-size:13px}
+@media(max-width:700px){.metrics{grid-template-columns:repeat(3,1fr);gap:8px;margin:16px 0}.metrics .card{padding:12px}.metrics .n{font-size:26px}.metrics .k{font-size:10px;letter-spacing:.03em}h2{font-size:20px}.bar .acts{width:100%}.bar .acts .btn{flex:1 1 calc(50% - 4px);padding:0 10px}.acts .btn.sm{flex:1 1 auto}}
 </style>
 </head>
 <body>
@@ -69,11 +76,11 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
    <div class="card"><div class="k">Pendentes de revisão</div><div class="n" id="mPen">–</div></div>
   </div>
   <div class="tabs"><button class="tab on" data-t="tri">Triagem</button><button class="tab" data-t="pub">Publicados</button><button class="tab" data-t="pn">Painel</button><button class="tab" data-t="in">Interação</button><button class="tab" data-t="us">Usuários</button><button class="tab" data-t="te">Testes</button><button class="tab" data-t="pd">Pendências</button></div>
-  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn o" id="bRevisar" type="button">Revisar publicados</button><button class="btn o" id="bPad" type="button">Padronizar nomes</button><button class="btn" id="bNovo">+ Novo Concurso</button></div></div>
+  <div class="bar" id="bar"><div><h2 id="tTitle">Triagem</h2><div class="sub" id="tSub">Registros pendentes vindos do radar, do Telegram ou do painel</div></div><div class="acts"><button class="btn o" id="bVarrer" type="button">Buscar novidades agora</button><button class="btn o" id="bRevisar" type="button">Revisar publicados</button><button class="btn o" id="bPad" type="button">Padronizar nomes</button><button class="btn" id="bNovo">+ Novo concurso</button></div></div>
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
   <div id="pubPane" class="hide">
-   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select><select id="qFase" aria-label="Fase"><option value="">Todas as fases</option><option value="5">5 · Edital publicado</option><option value="4">4 · Edital iminente</option><option value="3">3 · Autorizado</option><option value="2">2 · Em estudo</option><option value="1">1 · Sem sinal</option></select><button class="btn o" id="bCopiar" type="button">Copiar lista para revisão</button></div>
+   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select><select id="qFase" aria-label="Fase"><option value="">Todas as fases</option><option value="5">5 · Edital publicado</option><option value="4">4 · Edital iminente</option><option value="3">3 · Autorizado</option><option value="2">2 · Em estudo</option><option value="1">1 · Sem sinal</option></select><button class="btn o" id="bCopiar" type="button">Revisar com a IA</button></div>
    <div class="list" id="pubList"></div>
   </div>
   <div id="tePane" class="hide"><div class="row" style="margin-bottom:16px"><div><h2>Teste robô</h2><div class="sub">Confere páginas, textos, preços, dados, segurança e pagamento. Só lê, não cobra nada.</div></div><div class="acts" style="align-items:center"><span class="sub" id="rbProg"></span><button class="btn" id="rbGo" type="button">Rodar testes</button></div></div><div class="list" id="rbOut"></div></div>
@@ -99,6 +106,16 @@ dialog::backdrop{background:rgba(0,0,0,.7)}
   <div id="usPane" class="hide"><div class="flt" style="grid-template-columns:1fr auto"><input id="uBusca" placeholder="Buscar por e-mail" aria-label="Buscar por e-mail"><button class="btn o" id="uBt" type="button">Buscar</button></div><div class="list" id="usList"></div></div>
  </div>
 </div>
+
+<dialog id="dlgIA">
+ <h2 id="iaT">Enquadrar com a IA</h2>
+ <div class="sub" id="iaSub" style="margin:6px 0 14px"></div>
+ <div class="f"><label><b>1.</b> Copie o pedido e cole no Meta AI</label><div class="acts" style="align-items:center"><button class="btn" id="iaCopia" type="button">Copiar pedido</button><span class="sub" id="iaLote"></span></div></div>
+ <div class="f"><label for="iaResp"><b>2.</b> Cole aqui a resposta do Meta AI</label><textarea id="iaResp" rows="6" placeholder="Cole a tabela CSV que o Meta devolveu"></textarea><div class="acts" style="margin-top:8px"><button class="btn o" id="iaConf" type="button">Conferir resposta</button></div></div>
+ <div class="list" id="iaList" style="padding-bottom:12px"></div>
+ <div class="msg" id="mIA"></div>
+ <div class="acts" style="justify-content:flex-end;margin-top:6px"><button type="button" class="btn o" id="iaFecha">Fechar</button><button type="button" class="btn o hide" id="iaProx">Próximo lote</button><button type="button" class="btn hide" id="iaAplica">Aplicar selecionados</button></div>
+</dialog>
 
 <dialog id="dlgPad">
  <h2>Padronizar nomes</h2>
@@ -309,12 +326,17 @@ function opcoesAtz(c){const g=p=>(p.abrangencia==c.abrangencia?0:1);
  const l=PUBS.slice().sort((a,b)=>g(a)-g(b)||String(a.orgao).localeCompare(String(b.orgao),"pt-BR"));
  return '<option value="">Nenhum (publicar como novo)</option>'+l.map(p=>`<option value="${esc(p.id)}">${esc(p.orgao)} · ${esc(p.abrangencia)} · fase ${esc(p.fase)}</option>`).join("")}
 function render(){
- $("fila").innerHTML=FILA.length?FILA.map(c=>{const f=Math.min(5,Math.max(1,c.fase|0||1));
-  return `<div class="card it"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${f} · ${FASES[f]}</span></div>
+ const pr=[],aj=[];FILA.forEach(c=>{const q=problemas(c);(q.length?aj:pr).push([c,q])});
+ const parados=PUBS.filter(c=>c.atualizado_em&&(Date.now()-new Date(c.atualizado_em))>30*864e5).length;
+ const card=([c,q])=>{const f=Math.min(5,Math.max(1,c.fase|0||1));
+  return `<div class="card it ${q.length?"aj":"pr"}"><div class="row"><b>${esc(c.orgao)}</b><span class="lv" style="background:${BADGE[f]}">${f} · ${FASES[f]}</span></div>
   <div class="tags"><span class="tg">${esc(c.abrangencia)}</span><span class="tg">${esc(CARRN[c.carreira]||c.carreira)}</span>${c.adiamentos>0?`<span class="tg" style="color:#ff8a8a">adiado ${esc(c.adiamentos)}x</span>`:""}</div>
-  ${destinoTxt(c,f)}<div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>
-  <div class="acts"><button class="btn ok sm" data-a="ap" data-id="${esc(c.id)}">Aprovar</button><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join("")
-  :'<div class="card sub">Nenhum registro pendente.</div>'}
+  ${destinoTxt(c,f)}<div>${c.motivo?esc(c.motivo):'<span class="sub">Sem motivo informado</span>'}</div>${q.length?`<div class="pb">Ajustar: ${esc(q.join("; "))}</div>`:""}
+  <div class="acts"><button class="btn ok sm" data-a="ap" data-id="${esc(c.id)}">Aprovar</button><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`};
+ const resumo=`<div class="card it"><div class="k">Resumo de hoje</div><div>${FILA.length?`<b>${FILA.length}</b> pendente(s): <b style="color:var(--ok)">${pr.length}</b> pronto(s) para aprovar e <b style="color:#E5C566">${aj.length}</b> para ajustar.`:"Nenhum registro pendente."}</div><div class="sub">Publicados: ${PUBS.length}${parados?` · ${parados} sem atualização há mais de 30 dias`:""}</div><div class="acts">${pr.length?`<button class="btn ok" data-a="aptodos">Aprovar os ${pr.length} prontos</button>`:""}${aj.length?`<button class="btn" data-a="ia">Enquadrar os ${aj.length} com a IA</button>`:""}<button class="btn o" data-a="chk">Check-up completo</button></div></div>`;
+ $("fila").innerHTML=resumo
+  +(pr.length?`<div class="sec">Prontos para aprovar <span class="ct">${pr.length}</span></div>`+pr.map(card).join(""):"")
+  +(aj.length?`<div class="sec">Precisam de ajuste <span class="ct">${aj.length}</span></div>`+aj.map(card).join(""):"")}
 
 function renderPub(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value,fz=$("qFase").value;
  const l=TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st)&&(!fz||(Math.min(5,Math.max(1,c.fase|0||1))==+fz)));
@@ -325,7 +347,7 @@ function renderPub(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSt
   <div class="acts"><button class="btn o sm" data-a="ed" data-id="${esc(c.id)}">Editar</button><button class="btn ok sm" data-a="${o?"sh":"hd"}" data-id="${esc(c.id)}">${o?"Reexibir":"Ocultar"}</button><button class="btn o sm" data-a="rm" data-id="${esc(c.id)}" style="color:#ff8a8a">Excluir</button></div></div>`}).join(""):'<div class="card sub">Nenhum concurso encontrado.</div>'}
 $("qAbr").innerHTML='<option value="">Todas as abrangências</option>'+["FEDERAL"].concat(UFS).map(u=>`<option value="${u}">${u=="FEDERAL"?"Federal":u}</option>`).join("");
 ["qBusca","qAbr","qSta","qFase"].forEach(i=>$(i).addEventListener("input",renderPub));
-$("bCopiar").onclick=async()=>{const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value,fz=$("qFase").value;const l=TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st)&&(!fz||(Math.min(5,Math.max(1,c.fase|0||1))==+fz)));const q=v=>'"'+String(v==null?"":v).replace(/"/g,"''").replace(/\s+/g," ")+'"';const h="orgao,uf,fase,situacao_no_site,cargos,vagas,banca,inscricoes,link";const r=l.map(c=>[c.orgao,c.abrangencia,c.fase,c.motivo,c.cargos,c.vagas,c.banca,c.inscricoes,c.link_oficial].map(q).join(","));const txt=h+"\n"+r.join("\n");try{await navigator.clipboard.writeText(txt);alert(l.length+" concursos copiados.")}catch(e){prompt("Copie (Ctrl+C):",txt)}};
+
 document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>{const t=b.dataset.t;
  document.querySelectorAll(".tab").forEach(x=>x.classList.toggle("on",x==b));
  [["fila","tri"],["pubPane","pub"],["pnPane","pn"],["inPane","in"],["usPane","us"],["tePane","te"],["pdPane","pd"]].forEach(([i,k])=>$(i).classList.toggle("hide",k!=t));
@@ -380,6 +402,7 @@ async function aprovarConcurso(c){
  return db.from("concursos").delete().eq("id",c.id)}
 
 $("fila").onclick=async e=>{const b=e.target.closest("[data-a]");if(!b)return;
+ if(b.dataset.a=="ia")return abrirIA("tri");if(b.dataset.a=="aptodos")return aprovarProntos();if(b.dataset.a=="chk")return checkup(b);
  const id=b.dataset.id,c=FILA.find(x=>String(x.id)==id)||TODOS.find(x=>String(x.id)==id);if(!c)return;
  if(b.dataset.a=="ed")return abrir(c);
  if(b.dataset.a=="ap"){b.disabled=true;
@@ -409,11 +432,21 @@ const EVT={busca:"Buscou",busca_vazia:"Buscou sem resultado",estado:"Abriu o est
 function dur(s){s=Math.round(+s||0);return s>=60?Math.floor(s/60)+"min "+(s%60)+"s":s+"s"}
 function lista(t,a,fv,fn){return `<div class="card"><div class="k">${t}</div>${a&&a.length?a.map(x=>`<div class="row" style="margin-top:8px"><span>${esc(String(fv?fv(x.v):x.v))}</span><b>${fn?fn(x.n):x.n}</b></div>`).join(""):`<div class="sub" style="margin-top:8px">Sem dados no período</div>`}</div>`}
 function vsAnt(v,a){if(!a)return v?"sem período anterior para comparar":"";const p=Math.round((v-a)/a*100);return (p>0?"+":"")+p+"% vs período anterior ("+a+")"}
+function origGrupo(v){const s=String(v==null||v===""?"direto":v).toLowerCase();
+ if(s=="direto")return "Acesso direto";if(s=="interno")return "Navegação interna do site";
+ if(/instagram|^ig($|_|\.)/.test(s))return "Instagram";
+ if(/telegram|^tg($|_)|^t\.me/.test(s))return "Telegram";
+ if(/google|^gws/.test(s))return "Google";
+ if(/whatsapp|^wa($|_|\.)|^l\.wl\.co/.test(s))return "WhatsApp";
+ if(/reddit/.test(s))return "Reddit";if(/tiktok/.test(s))return "TikTok";if(/youtube|youtu\.be/.test(s))return "YouTube";
+ if(/facebook|^fb($|_|\.)|^l\.facebook|^lm\.facebook/.test(s))return "Facebook";
+ return String(v)}
+function origAgrupar(a){const m={};(a||[]).forEach(x=>{const g=origGrupo(x.v),o=m[g]||(m[g]={v:g,n:0,c:0,p:0,det:[]});o.n+=x.n|0;o.c+=x.c|0;o.p+=x.p|0;if(String(x.v)!=g)o.det.push(String(x.v)+" "+(x.n|0))});return Object.values(m).sort((a,b)=>b.n-a.n)}
 async function interacao(){const {data,error}=await db.rpc("admin_interacao",{p_periodo:INPER});
  if(error)return flash($("mApp"),"Erro na interação: "+error.message);
  document.querySelectorAll("#inPane [data-p]").forEach(b=>b.className=b.dataset.p==INPER?"btn":"btn o");
  let oc={};try{oc=await db.rpc("admin_origens",{p_periodo:INPER})}catch(e){oc={}}
- const origCard=(oc&&!oc.error&&Array.isArray(oc.data))?`<div class="card"><div class="k">Origem do tráfego</div>${oc.data.length?oc.data.map(x=>`<div class="row" style="margin-top:8px"><span>${esc(String(x.v))}</span><b>${x.n} visitas · ${x.c} contas${x.p?" · "+x.p+" pagos":""}</b></div>`).join(""):`<div class="sub" style="margin-top:8px">Sem dados no período</div>`}<div class="sub" style="margin-top:8px">Origem: como a pessoa chegou na primeira ação da visita.</div></div>`:origCard;
+ const origCard=(oc&&!oc.error&&Array.isArray(oc.data))?`<div class="card"><div class="k">Origem do tráfego</div>${oc.data.length?origAgrupar(oc.data).map(x=>`<div style="margin-top:8px"><div class="row"><span>${esc(x.v)}</span><b>${x.n} ${x.n==1?"visita":"visitas"} · ${x.c} ${x.c==1?"conta":"contas"}${x.p?" · "+x.p+(x.p==1?" pago":" pagos"):""}</b></div>${x.det.length?`<div class="sub">${esc(x.det.join(" · "))}</div>`:""}</div>`).join(""):`<div class="sub" style="margin-top:8px">Sem dados no período</div>`}<div class="sub" style="margin-top:8px">Origem: como a pessoa chegou na primeira ação da visita. Origens parecidas aparecem somadas.</div></div>`:lista("Origem do tráfego",origAgrupar(data.origens));
  const f=data.funil||{},v=f.visitou||0;
  const passos=[["Visitou o site",f.visitou],["Explorou (busca, estado ou área)",f.explorou],["Abriu “saiba mais”",f.abriu],["Clicou em “quero ser avisado”",f.avise],["Criou conta",f.cadastro],["Foi ao checkout",f.checkout],["Gerou o Pix",f.pix],["Pagou",f.pago]];
  const soma=(data.serie||[]).reduce((q,x)=>q+x.n,0);
@@ -495,6 +528,122 @@ async function salvar(aprovar){
  $("dlg").close();carregar()}
 $("fForm").onsubmit=e=>{e.preventDefault();salvar(false)};
 $("bSaveApprove").onclick=()=>salvar(true);
+/* ---------- Triagem guiada e revisão com a IA (Meta AI) ---------- */
+function problemas(c){
+ const p=[],org=String(c.orgao||"").trim(),mot=String(c.motivo||"").trim(),f=c.fase|0;
+ if(!org)p.push("sem nome");
+ else if(org.length>50||/:|\b(edital|vagas|concurso|autoriz|inscri[cç]|banca)\b/i.test(org))p.push("nome parece manchete");
+ if(f<1||f>5)p.push("fase inválida");
+ if(!mot)p.push("sem situação");else if(mot.length>180)p.push("situação longa demais (máx. 180)");
+ if(CARR_OK.indexOf(c.carreira)<0)p.push("área fora do padrão");
+ if(c.link_oficial&&!/^https:\/\//i.test(c.link_oficial))p.push("link sem https");
+ if(c.abrangencia!="FEDERAL"&&UFS.indexOf(c.abrangencia)<0)p.push("abrangência inválida");
+ return p}
+async function aprovarProntos(){
+ const l=FILA.filter(c=>!problemas(c).length);
+ if(!l.length)return;
+ if(!confirm("Aprovar "+l.length+" concurso(s) pronto(s)? Eles vão para o site. Os que atualizam um concurso já publicado pedem confirmação um a um."))return;
+ let ok=0,er=0,pu=0;
+ for(const c of l){const r=await aprovarConcurso(c);if(r&&r.cancelado)pu++;else if(r&&r.error)er++;else ok++}
+ await carregar();
+ flash($("mApp"),ok+" aprovado(s)"+(pu?", "+pu+" pulado(s)":"")+(er?", "+er+" com erro":"")+".",!er)}
+async function checkup(b){
+ const m=[];
+ await chamarRadar(b,"varrer","Check-up completo","Passo 1 de 2: buscando novidades. Pode levar até 1 minuto.",j=>{m.push("novidades: "+j.enviados+" novo(s) na Triagem");return "Passo 1 de 2 concluído: "+j.enviados+" novo(s) na Triagem."});
+ if(!m.length)return;
+ await chamarRadar(b,"revisar","Check-up completo","Passo 2 de 2: conferindo os publicados. Pode levar alguns minutos.",j=>{m.push("publicados: "+j.revisados+" de "+j.total+" conferidos, "+j.avancos+" com avanço de etapa"+(j.completo?"":" (clique de novo para continuar)"));return "ok"});
+ if(m.length==2)flash($("mApp"),"Check-up concluído · "+m.join(" · ")+".",true)}
+
+const IA={modo:"tri",lista:[],lote:0,props:[]},LOTE=25;
+const qcsv=v=>'"'+String(v==null?"":v).replace(/"/g,"''").replace(/\s+/g," ").trim()+'"';
+function pubFiltrados(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("qSta").value,fz=$("qFase").value;return TODOS.filter(c=>(!t||norm(c.orgao).includes(t))&&(!a||c.abrangencia==a)&&(!st||c.status==st)&&(!fz||(Math.min(5,Math.max(1,c.fase|0||1))==+fz)))}
+function iaLoteAtual(){return IA.lista.slice(IA.lote*LOTE,(IA.lote+1)*LOTE)}
+function iaPrompt(l){
+ const D=new Date().toLocaleDateString("pt-BR");
+ if(IA.modo=="tri"){
+  const tab="id,orgao,uf,carreira,fase,situacao,inscricoes,link\n"+l.map(c=>[c.id,c.orgao,c.abrangencia,c.carreira,c.fase,c.motivo,c.inscricoes,c.link_oficial].map(qcsv).join(",")).join("\n");
+  return "Você é o revisor de cadastro do TermoConcursos, um site brasileiro que acompanha a fase de concursos públicos. Hoje é "+D+".\n\nA tabela CSV no final tem registros pendentes. Enquadre cada um no padrão do site, sem inventar informação.\n\nPADRÃO DO SITE\n- orgao: nome curto, sem manchete, com no máximo 50 caracteres e sem dois-pontos. Estaduais: \"Órgão (UF)\", por exemplo \"Polícia Militar (SP)\". Federais: só o nome, por exemplo \"PRF\". Não usar as palavras edital, vagas, concurso, inscrições ou banca no nome.\n- uf: sigla do estado ou FEDERAL.\n- carreira: exatamente uma destas: seguranca, educacao, tribunais, fiscal.\n- situacao: uma frase curta e factual sobre o momento atual, com no máximo 180 caracteres, sem sensacionalismo e sem prometer data de edital.\n- inscricoes: período das inscrições, se houver (exemplo: 04/12/2026 a 23/12/2026). Se não houver ou não tiver certeza, deixe vazio.\n- link: endereço oficial (começando com https) do órgão ou da banca. Se não achar, deixe vazio.\n- A fase NÃO pode ser alterada.\n\nREGRAS\n- Use só o que estiver confirmado em fonte oficial ou reportagem confiável. Se não confirmar, mantenha o valor original e escreva \"não confirmado\" em observacao.\n- Mantenha a coluna id exatamente como recebida.\n- Responda SOMENTE com uma tabela CSV, dentro de um bloco de código, com este cabeçalho exato:\nid,orgao,uf,carreira,situacao,inscricoes,link,observacao\n- Aspas duplas em todos os campos e uma linha por registro.\n\nREGISTROS\n"+tab}
+ const tab="id,orgao,uf,fase_no_site,situacao_no_site,inscricoes,link\n"+l.map(c=>[c.id,c.orgao,c.abrangencia,c.fase,c.motivo,c.inscricoes,c.link_oficial].map(qcsv).join(",")).join("\n");
+ return "Você é o revisor do TermoConcursos, um site brasileiro que acompanha a fase de concursos públicos. Hoje é "+D+".\n\nPara cada concurso da tabela no final, pesquise a situação ATUAL em fontes oficiais (site do órgão, site da banca, Diário Oficial) e compare com o que está no site.\n\nFASES DO SITE\n1 Sem sinal · 2 Em estudo · 3 Autorizado · 4 Edital iminente (banca contratada, edital próximo) · 5 Edital publicado\n\nREGRAS\n- Só sugira mudança de fase se houver um link de fonte que a confirme. Sem fonte, mantenha a fase atual e escreva \"não confirmado\" em observacao.\n- Não invente datas, vagas ou prazos. Previsão de mês é estimativa, nunca promessa.\n- situacao: frase curta e factual, até 180 caracteres.\n- mudou: \"sim\" se fase, situacao, inscricoes ou link precisam mudar; \"nao\" se nada precisa mudar (nesse caso repita os valores atuais).\n- Mantenha a coluna id exatamente como recebida.\n- Responda SOMENTE com uma tabela CSV, dentro de um bloco de código, com este cabeçalho exato:\nid,mudou,fase,situacao,inscricoes,link,fonte,observacao\n- Aspas duplas em todos os campos e uma linha por concurso.\n\nCONCURSOS\n"+tab}
+function csvLer(txt){
+ let t=String(txt||"").replace(/^\uFEFF/,"");
+ const m=t.match(/```[a-z]*\s*([\s\S]*?)```/i);if(m)t=m[1];
+ t=t.trim();if(!t)return[];
+ const prim=t.split(/\r?\n/)[0],d=(prim.match(/;/g)||[]).length>(prim.match(/,/g)||[]).length?";":",";
+ const rows=[];let row=[],cur="",q=false;
+ for(let i=0;i<t.length;i++){const ch=t[i];
+  if(q){if(ch=='"'){if(t[i+1]=='"'){cur+='"';i++}else q=false}else cur+=ch}
+  else if(ch=='"')q=true;
+  else if(ch==d){row.push(cur);cur=""}
+  else if(ch=="\n"||ch=="\r"){if(ch=="\r"&&t[i+1]=="\n")i++;row.push(cur);cur="";if(row.some(x=>x.trim()!==""))rows.push(row);row=[]}
+  else cur+=ch}
+ row.push(cur);if(row.some(x=>x.trim()!==""))rows.push(row);
+ if(rows.length<2)return[];
+ const h=rows[0].map(x=>norm(x).normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z_]/g,""));
+ return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());return o})}
+function iaPreparar(){
+ const n=Math.ceil(IA.lista.length/LOTE)||1,l=iaLoteAtual();
+ $("iaT").textContent=IA.modo=="tri"?"Enquadrar com a IA":"Revisar publicados com a IA";
+ $("iaSub").textContent=IA.modo=="tri"?"O Meta AI ajusta nome, área, situação, inscrições e link ao padrão do site. A fase não muda. Nada vai para o ar sem a sua aprovação.":"O Meta AI confere a situação atual de cada concurso. Você vê cada mudança com a fonte e escolhe o que aplicar.";
+ $("iaLote").textContent="Lote "+(IA.lote+1)+" de "+n+" · "+l.length+" concurso(s)";
+ $("iaResp").value="";IA.props=[];$("iaList").innerHTML="";$("iaAplica").classList.add("hide");
+ $("iaProx").classList.toggle("hide",IA.lote>=n-1);flash($("mIA"),"")}
+function abrirIA(modo){IA.modo=modo;IA.lote=0;
+ IA.lista=modo=="tri"?FILA.filter(c=>problemas(c).length):pubFiltrados().filter(c=>c.status=="publicado");
+ if(!IA.lista.length)return flash($("mApp"),modo=="tri"?"Nada para enquadrar: todos os pendentes já estão no padrão.":"Nenhum concurso publicado neste filtro.");
+ iaPreparar();$("dlgIA").showModal()}
+const IA_NOME={orgao:"Nome",abrangencia:"Abrangência",carreira:"Área",motivo:"Situação",inscricoes:"Inscrições",link_oficial:"Link",fase:"Fase"};
+function iaConferir(){
+ const rows=csvLer($("iaResp").value);
+ if(!rows.length||!("id" in rows[0]))return flash($("mIA"),"Não encontrei a coluna id. Peça ao Meta para responder só com a tabela CSV, no formato pedido.");
+ const base=IA.modo=="tri"?FILA:TODOS,lote=new Set(iaLoteAtual().map(c=>String(c.id)));
+ const props=[];let desc=0,mant=0;
+ rows.forEach(r=>{
+  const id=String(r.id||"").replace(/^['"]+|['"]+$/g,"").trim(),c=lote.has(id)&&base.find(x=>String(x.id)==id);
+  if(!c){desc++;return}
+  const p={c,ch:{},obs:r.observacao||"",fonte:/^https?:\/\//i.test(r.fonte||"")?r.fonte:"",avisos:[],travado:false,rest:[]};
+  const set=(k,v)=>{if(v&&String(v)!=String(c[k]==null?"":c[k]))p.ch[k]=v};
+  if(IA.modo=="tri"){
+   set("orgao",r.orgao);
+   const uf=String(r.uf||"").toUpperCase();if(uf&&(uf=="FEDERAL"||UFS.indexOf(uf)>=0)&&uf!=c.abrangencia)p.ch.abrangencia=uf;
+   const ca=norm(r.carreira||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(CARR_OK.indexOf(ca)>=0&&ca!=c.carreira)p.ch.carreira=ca;
+   set("motivo",r.situacao);set("inscricoes",r.inscricoes);
+   if(r.link){if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
+   if(!Object.keys(p.ch).length){mant++;return}
+   p.rest=problemas(Object.assign({},c,p.ch))}
+  else{
+   if(/^n/.test(norm(r.mudou||""))){mant++;return}
+   const f=parseInt(r.fase,10);if(f>=1&&f<=5&&f!=(c.fase|0))p.ch.fase=f;
+   set("motivo",r.situacao);set("inscricoes",r.inscricoes);
+   if(r.link){if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
+   if(!Object.keys(p.ch).length){mant++;return}
+   if(!p.fonte){p.travado=true;p.avisos.push("Sem fonte (link) para confirmar. Não dá para aplicar.")}
+   if(p.ch.motivo&&p.ch.motivo.length>180){p.travado=true;p.avisos.push("Situação com mais de 180 caracteres.")}}
+  props.push(p)});
+ IA.props=props;
+ $("iaList").innerHTML=props.map((p,i)=>{const c=p.c;
+  const d=Object.keys(p.ch).map(k=>{const f=x=>k=="fase"?(FASES[x|0]||x):(k=="carreira"?(CARRN[x]||x):x);
+   return `<div class="sub">${IA_NOME[k]}: <s>${esc(f(c[k])||"vazio")}</s> → <b style="color:var(--ink)">${esc(f(p.ch[k]))}</b></div>`}).join("");
+  const ok=IA.modo=="tri"&&!p.rest.length;
+  return `<div class="card it ${ok?"pr":""}"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:0"><input type="checkbox" data-i="${i}" ${p.travado?"disabled":(IA.modo=="tri"&&ok?"checked":"")} style="width:auto;min-height:0;margin-top:5px"><span><b>${esc(c.orgao)}</b>${d}${p.fonte?`<div class="sub">Fonte: <a href="${esc(p.fonte)}" target="_blank" rel="noopener" style="color:var(--ok)">abrir</a></div>`:""}${p.obs?`<div class="sub">Obs.: ${esc(p.obs)}</div>`:""}${p.avisos.map(a=>`<div class="pb">${esc(a)}</div>`).join("")}${p.rest.length?`<div class="pb">Ainda precisa de ajuste: ${esc(p.rest.join("; "))}</div>`:""}</span></label></div>`}).join("");
+ $("iaAplica").classList.toggle("hide",!props.length);
+ flash($("mIA"),rows.length+" linha(s) lida(s): "+props.length+" com sugestão, "+mant+" sem mudança"+(desc?", "+desc+" fora deste lote (ignorada(s))":"")+"."+(props.length?(IA.modo=="pub"?" Nada vem marcado: confira cada mudança e a fonte.":" Os marcados estão no padrão do site."):""),true)}
+async function iaAplicar(){
+ const sel=[...$("iaList").querySelectorAll("input:checked")].map(x=>IA.props[+x.dataset.i]);
+ if(!sel.length)return flash($("mIA"),"Nada selecionado.");
+ const nf=sel.filter(p=>"fase" in p.ch).length;
+ if(nf&&!confirm(nf+" mudança(s) de fase. Quem acompanha esses concursos será avisado por e-mail. Continuar?"))return;
+ $("iaAplica").disabled=true;let ok=0,er=0;
+ for(const p of sel){const u=Object.assign({},p.ch,{atualizado_em:new Date().toISOString()});if("carreira" in u)u.esfera=u.carreira;
+  const {error}=await db.from("concursos").update(u).eq("id",p.c.id);error?er++:ok++}
+ await carregar();$("iaAplica").disabled=false;
+ $("iaList").innerHTML="";IA.props=[];$("iaResp").value="";$("iaAplica").classList.add("hide");
+ flash($("mIA"),ok+" aplicado(s)"+(er?", "+er+" com erro":"")+"."+(IA.modo=="tri"?" Os que ficaram no padrão já aparecem em Prontos para aprovar.":""),!er)}
+$("iaCopia").onclick=async()=>{const txt=iaPrompt(iaLoteAtual());try{await navigator.clipboard.writeText(txt);flash($("mIA"),"Pedido copiado. Cole no Meta AI e traga a resposta aqui.",true)}catch(e){prompt("Copie (Ctrl+C):",txt)}};
+$("iaConf").onclick=iaConferir;$("iaAplica").onclick=iaAplicar;
+$("iaProx").onclick=()=>{IA.lote++;iaPreparar()};
+$("iaFecha").onclick=()=>$("dlgIA").close();
+$("bCopiar").onclick=()=>abrirIA("pub");
 </script>
 <script>
 /* ---------- Teste robô: confere o site inteiro e mede a eficácia ---------- */
