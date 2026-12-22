@@ -80,7 +80,7 @@ html,body{max-width:100%;overflow-x:hidden}
   <div class="msg" id="mApp"></div>
   <div class="list" id="fila"></div>
   <div id="pubPane" class="hide">
-   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select><select id="qFase" aria-label="Fase"><option value="">Todas as fases</option><option value="5">5 · Edital publicado</option><option value="4">4 · Edital iminente</option><option value="3">3 · Autorizado</option><option value="2">2 · Em estudo</option><option value="1">1 · Sem sinal</option></select><button class="btn o" id="bCopiar" type="button">Revisar com a IA</button></div>
+   <div class="flt"><input id="qBusca" placeholder="Buscar por órgão" aria-label="Buscar por órgão"><select id="qAbr" aria-label="Abrangência"></select><select id="qSta" aria-label="Situação"><option value="">Todos</option><option value="publicado">No ar</option><option value="oculto">Ocultos</option></select><select id="qFase" aria-label="Fase"><option value="">Todas as fases</option><option value="5">5 · Edital publicado</option><option value="4">4 · Edital iminente</option><option value="3">3 · Autorizado</option><option value="2">2 · Em estudo</option><option value="1">1 · Sem sinal</option></select><button class="btn o" id="bCopiar" type="button">Revisar com a IA</button><button class="btn o" id="bFicha" type="button">Completar fichas com a IA</button></div>
    <div class="list" id="pubList"></div>
   </div>
   <div id="tePane" class="hide"><div class="row" style="margin-bottom:16px"><div><h2>Teste robô</h2><div class="sub">Confere páginas, textos, preços, dados, segurança e pagamento. Só lê, não cobra nada.</div></div><div class="acts" style="align-items:center"><span class="sub" id="rbProg"></span><button class="btn" id="rbGo" type="button">Rodar testes</button></div></div><div class="list" id="rbOut"></div></div>
@@ -560,6 +560,44 @@ function pubFiltrados(){const t=norm($("qBusca").value),a=$("qAbr").value,st=$("
 function iaLoteAtual(){return IA.lista.slice(IA.lote*LOTE,(IA.lote+1)*LOTE)}
 function iaPrompt(l){
  const D=new Date().toLocaleDateString("pt-BR");
+ if(IA.modo=="ficha"){
+  const tab="id,orgao,uf,fase,cargos,remuneracao,remuneracao_origem,vagas,banca,requisitos,inscricoes,previsao_meses,situacao,link\n"+l.map(c=>[c.id,c.orgao,c.abrangencia,c.fase,c.cargos,c.remuneracao,c.remuneracao_origem,c.vagas,c.banca,c.requisitos,c.inscricoes,c.previsao_meses,c.motivo,c.link_oficial].map(qcsv).join(",")).join("\n");
+  return `Você é o pesquisador de dados do TermoConcursos, site brasileiro que acompanha a fase de concursos públicos. Hoje é ${D}.
+
+Para cada concurso da tabela no final, pesquise em fontes oficiais (site do órgão, site da banca, Diário Oficial, edital) e complete a ficha. O objetivo é que nenhuma ficha fique vazia, mesmo nos concursos sem edital, usando como referência o último edital do órgão. Campos já preenchidos que estiverem corretos devem ser repetidos.
+
+FASES DO SITE
+1 Sem sinal · 2 Em estudo · 3 Autorizado · 4 Edital iminente (banca contratada) · 5 Edital publicado
+
+CAMPOS (respeite os limites de caracteres)
+- cargos (até 160): cargos principais e escolaridade. Ex.: "Investigador e Escrivão (nível superior)"
+- remuneracao (até 40): remuneração inicial. Ex.: "R$ 4.500,00"
+- remuneracao_origem: edital | ultimo_edital | carreira
+- vagas (até 80): ex.: "1.000 + cadastro reserva"
+- banca (até 60)
+- requisitos (até 160): exigências específicas separadas por " · ". Ex.: "CNH B · até 35 anos · TAF"
+- inscricoes (até 80): período. Só para fase 5. Ex.: "10/01 a 10/02/2027"
+- previsao_meses (até 60): só com fonte confiável. Ex.: "5 a 8 meses"
+- situacao (até 180): uma frase curta e factual sobre o momento atual, sem promessa de data
+
+REGRAS POR FASE
+- Fase 5: tudo vem do edital atual (origem "edital"). Se as inscrições já encerraram, escreva "Encerradas em dd/mm/aaaa" e avise em observacao.
+- Fases 1 a 4: cargos, remuneracao e requisitos vêm do último edital do órgão (origem "ultimo_edital"; informe o ano em observacao). Se nunca houve edital, use a remuneração da carreira com fonte oficial (lei ou tabela do órgão), origem "carreira". Se não achar, deixe vazio.
+- Fases 1 a 4: vagas só se houver número oficial no ato de autorização (ex.: "3.000 autorizadas"); banca só se já estiver contratada oficialmente. Não use vagas nem banca do último edital como se fossem atuais.
+- Fases 1 a 4: inscricoes sempre vazio.
+
+REGRAS GERAIS
+- Nunca invente. Sem fonte confiável, deixe o campo vazio e escreva "não confirmado" em observacao. Prefira vazio a dado duvidoso.
+- Não altere a fase. Se a fase do site contradiz a situação real, ou se dois registros parecem ser o mesmo concurso, avise em observacao.
+- Mantenha a coluna id exatamente como recebida.
+- Em fonte, coloque o link https principal que sustenta os dados (edital, ato oficial ou site do órgão).
+
+FORMATO DA RESPOSTA
+Responda SOMENTE com uma tabela CSV dentro de um bloco de código, com este cabeçalho exato, aspas duplas em todos os campos e uma linha por concurso:
+id,cargos,remuneracao,remuneracao_origem,vagas,banca,requisitos,inscricoes,previsao_meses,situacao,fonte,observacao
+
+CONCURSOS
+`+tab}
  if(IA.modo=="tri"){
   const tab="id,orgao,uf,carreira,fase,situacao,inscricoes,link\n"+l.map(c=>[c.id,c.orgao,c.abrangencia,c.carreira,c.fase,c.motivo,c.inscricoes,c.link_oficial].map(qcsv).join(",")).join("\n");
   return "Você é o revisor de cadastro do TermoConcursos, um site brasileiro que acompanha a fase de concursos públicos. Hoje é "+D+".\n\nA tabela CSV no final tem registros pendentes. Enquadre cada um no padrão do site, sem inventar informação.\n\nPADRÃO DO SITE\n- orgao: nome curto, sem manchete, com no máximo 50 caracteres e sem dois-pontos. Estaduais: \"Órgão (UF)\", por exemplo \"Polícia Militar (SP)\". Federais: só o nome, por exemplo \"PRF\". Não usar as palavras edital, vagas, concurso, inscrições ou banca no nome.\n- uf: sigla do estado ou FEDERAL.\n- carreira: exatamente uma destas: seguranca, educacao, tribunais, fiscal, saude, bancaria, administrativa.\n- situacao: uma frase curta e factual sobre o momento atual, com no máximo 180 caracteres, sem sensacionalismo e sem prometer data de edital.\n- inscricoes: período das inscrições, se houver (exemplo: 04/12/2026 a 23/12/2026). Se não houver ou não tiver certeza, deixe vazio.\n- link: endereço oficial (começando com https) do órgão ou da banca. Se não achar, deixe vazio.\n- A fase NÃO pode ser alterada.\n\nREGRAS\n- Use só o que estiver confirmado em fonte oficial ou reportagem confiável. Se não confirmar, mantenha o valor original e escreva \"não confirmado\" em observacao.\n- Mantenha a coluna id exatamente como recebida.\n- Responda SOMENTE com uma tabela CSV, dentro de um bloco de código, com este cabeçalho exato:\nid,orgao,uf,carreira,situacao,inscricoes,link,observacao\n- Aspas duplas em todos os campos e uma linha por registro.\n\nREGISTROS\n"+tab}
@@ -583,8 +621,8 @@ function csvLer(txt){
  return rows.slice(1).map(r=>{const o={};h.forEach((k,i)=>o[k]=(r[i]||"").trim());return o})}
 function iaPreparar(){
  const n=Math.ceil(IA.lista.length/LOTE)||1,l=iaLoteAtual();
- $("iaT").textContent=IA.modo=="tri"?"Enquadrar com a IA":"Revisar publicados com a IA";
- $("iaSub").textContent=IA.modo=="tri"?"O Meta AI ajusta nome, área, situação, inscrições e link ao padrão do site. A fase não muda. Nada vai para o ar sem a sua aprovação.":"O Meta AI confere a situação atual de cada concurso. Você vê cada mudança com a fonte e escolhe o que aplicar.";
+ $("iaT").textContent=IA.modo=="tri"?"Enquadrar com a IA":(IA.modo=="ficha"?"Completar fichas com a IA":"Revisar publicados com a IA");
+ $("iaSub").textContent=IA.modo=="ficha"?"O Meta AI completa cargos, remuneração, vagas, banca e exigências de cada concurso. A fase não muda. Você confere cada ficha e a fonte antes de aplicar.":IA.modo=="tri"?"O Meta AI ajusta nome, área, situação, inscrições e link ao padrão do site. A fase não muda. Nada vai para o ar sem a sua aprovação.":"O Meta AI confere a situação atual de cada concurso. Você vê cada mudança com a fonte e escolhe o que aplicar.";
  $("iaLote").textContent="Lote "+(IA.lote+1)+" de "+n+" · "+l.length+" concurso(s)";
  $("iaResp").value="";IA.props=[];$("iaList").innerHTML="";$("iaAplica").classList.add("hide");
  $("iaProx").classList.toggle("hide",IA.lote>=n-1);flash($("mIA"),"")}
@@ -592,7 +630,7 @@ function abrirIA(modo){IA.modo=modo;IA.lote=0;
  IA.lista=modo=="tri"?FILA.filter(c=>problemas(c).length):pubFiltrados().filter(c=>c.status=="publicado");
  if(!IA.lista.length)return flash($("mApp"),modo=="tri"?"Nada para enquadrar: todos os pendentes já estão no padrão.":"Nenhum concurso publicado neste filtro.");
  iaPreparar();$("dlgIA").showModal()}
-const IA_NOME={orgao:"Nome",abrangencia:"Abrangência",carreira:"Área",motivo:"Situação",inscricoes:"Inscrições",link_oficial:"Link",fase:"Fase"};
+const IA_NOME={cargos:"Cargos",remuneracao:"Remuneração",remuneracao_origem:"Origem da remuneração",vagas:"Vagas",banca:"Banca",requisitos:"Exigências",previsao_meses:"Previsão",orgao:"Nome",abrangencia:"Abrangência",carreira:"Área",motivo:"Situação",inscricoes:"Inscrições",link_oficial:"Link",fase:"Fase"};
 function iaConferir(){
  const rows=csvLer($("iaResp").value);
  if(!rows.length||!("id" in rows[0]))return flash($("mIA"),"Não encontrei a coluna id. Peça ao Meta para responder só com a tabela CSV, no formato pedido.");
@@ -611,6 +649,17 @@ function iaConferir(){
    if(r.link){if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
    if(!Object.keys(p.ch).length){mant++;return}
    p.rest=problemas(Object.assign({},c,p.ch))}
+  else if(IA.modo=="ficha"){
+   const t=(k,v,max)=>{v=String(v||"").trim();if(!v)return;if(v.length>max){p.avisos.push(IA_NOME[k]+" com mais de "+max+" caracteres: ignorado.");return}set(k,v)};
+   t("cargos",r.cargos,160);t("remuneracao",r.remuneracao,40);t("vagas",r.vagas,80);t("banca",r.banca,60);t("requisitos",r.requisitos,160);t("previsao_meses",r.previsao_meses,60);t("motivo",r.situacao,180);
+   if((c.fase|0)==5)t("inscricoes",r.inscricoes,80);
+   const o=norm(r.remuneracao_origem||"");if(o=="edital"||o=="ultimo_edital"||o=="carreira")set("remuneracao_origem",o);
+   if(r.link){if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
+   const remFinal=p.ch.remuneracao||c.remuneracao,oriFinal=p.ch.remuneracao_origem||c.remuneracao_origem;
+   if(!remFinal)delete p.ch.remuneracao_origem;
+   else if(!oriFinal){p.travado=true;p.avisos.push("Remuneração sem origem (edital, último edital ou carreira). Não dá para aplicar.")}
+   if(!Object.keys(p.ch).length){mant++;return}
+   if(!p.fonte){p.travado=true;p.avisos.push("Sem fonte (link) para confirmar. Não dá para aplicar.")}}
   else{
    if(/^n/.test(norm(r.mudou||""))){mant++;return}
    const f=parseInt(r.fase,10);if(f>=1&&f<=5&&f!=(c.fase|0))p.ch.fase=f;
@@ -625,9 +674,9 @@ function iaConferir(){
   const d=Object.keys(p.ch).map(k=>{const f=x=>k=="fase"?(FASES[x|0]||x):(k=="carreira"?(CARRN[x]||x):x);
    return `<div class="sub">${IA_NOME[k]}: <s>${esc(f(c[k])||"vazio")}</s> → <b style="color:var(--ink)">${esc(f(p.ch[k]))}</b></div>`}).join("");
   const ok=IA.modo=="tri"&&!p.rest.length;
-  return `<div class="card it ${ok?"pr":""}"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:0"><input type="checkbox" data-i="${i}" ${p.travado?"disabled":(IA.modo=="tri"&&ok?"checked":"")} style="width:auto;min-height:0;margin-top:5px"><span><b>${esc(c.orgao)}</b>${d}${p.fonte?`<div class="sub">Fonte: <a href="${esc(p.fonte)}" target="_blank" rel="noopener" style="color:var(--ok)">abrir</a></div>`:""}${p.obs?`<div class="sub">Obs.: ${esc(p.obs)}</div>`:""}${p.avisos.map(a=>`<div class="pb">${esc(a)}</div>`).join("")}${p.rest.length?`<div class="pb">Ainda precisa de ajuste: ${esc(p.rest.join("; "))}</div>`:""}</span></label></div>`}).join("");
+  return `<div class="card it ${ok?"pr":""}"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:0"><input type="checkbox" data-i="${i}" ${p.travado?"disabled":((IA.modo=="tri"&&ok)||IA.modo=="ficha"?"checked":"")} style="width:auto;min-height:0;margin-top:5px"><span><b>${esc(c.orgao)}</b>${d}${p.fonte?`<div class="sub">Fonte: <a href="${esc(p.fonte)}" target="_blank" rel="noopener" style="color:var(--ok)">abrir</a></div>`:""}${p.obs?`<div class="sub">Obs.: ${esc(p.obs)}</div>`:""}${p.avisos.map(a=>`<div class="pb">${esc(a)}</div>`).join("")}${p.rest.length?`<div class="pb">Ainda precisa de ajuste: ${esc(p.rest.join("; "))}</div>`:""}</span></label></div>`}).join("");
  $("iaAplica").classList.toggle("hide",!props.length);
- flash($("mIA"),rows.length+" linha(s) lida(s): "+props.length+" com sugestão, "+mant+" sem mudança"+(desc?", "+desc+" fora deste lote (ignorada(s))":"")+"."+(props.length?(IA.modo=="pub"?" Nada vem marcado: confira cada mudança e a fonte.":" Os marcados estão no padrão do site."):""),true)}
+ flash($("mIA"),rows.length+" linha(s) lida(s): "+props.length+" com sugestão, "+mant+" sem mudança"+(desc?", "+desc+" fora deste lote (ignorada(s))":"")+"."+(props.length?(IA.modo=="pub"?" Nada vem marcado: confira cada mudança e a fonte.":(IA.modo=="ficha"?" Os marcados têm fonte: confira cada ficha antes de aplicar.":" Os marcados estão no padrão do site.")):""),true)}
 async function iaAplicar(){
  const sel=[...$("iaList").querySelectorAll("input:checked")].map(x=>IA.props[+x.dataset.i]);
  if(!sel.length)return flash($("mIA"),"Nada selecionado.");
@@ -643,7 +692,7 @@ $("iaCopia").onclick=async()=>{const txt=iaPrompt(iaLoteAtual());try{await navig
 $("iaConf").onclick=iaConferir;$("iaAplica").onclick=iaAplicar;
 $("iaProx").onclick=()=>{IA.lote++;iaPreparar()};
 $("iaFecha").onclick=()=>$("dlgIA").close();
-$("bCopiar").onclick=()=>abrirIA("pub");
+$("bCopiar").onclick=()=>abrirIA("pub");$("bFicha").onclick=()=>abrirIA("ficha");
 </script>
 <script>
 /* ---------- Teste robô: confere o site inteiro e mede a eficácia ---------- */
