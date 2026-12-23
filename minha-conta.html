@@ -82,7 +82,7 @@ main{max-width:980px}.app{max-width:1180px}#pill{display:none}.meter{height:6px}
 @media(min-width:1400px){.app{grid-template-columns:290px 1fr}aside{min-height:min(700px,calc(100vh - 130px))}aside nav button{padding:19px 18px;font-size:17px}}
 .fg{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.fg div{border:1px solid var(--line);border-radius:10px;padding:9px 11px;min-width:0}.fg small{display:block;color:var(--mute);font-size:12px}.fg b{font-size:14px;overflow-wrap:anywhere}
 .fx{border-bottom:1px solid var(--line);font-size:14px}.fx summary{cursor:pointer;padding:11px 0;font-weight:600}.fx p{margin:0 0 11px;color:var(--mute)}
-#fi{border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;width:min(440px,92vw);max-height:88vh;padding:18px}#fi::backdrop{background:#000a}
+#fi{border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;width:min(440px,92vw);max-height:88vh;padding:18px}#fi::backdrop{background:#000a}#gd{border:1px solid var(--line);border-radius:18px;background:var(--card);color:inherit;width:min(400px,92vw);padding:20px}#gd::backdrop{background:#000a}
 .fg div:first-child,.fg div:nth-child(even):last-child{grid-column:1/-1}.fs{border-top:1px solid var(--line);padding:10px 0;font-size:14px}.fs b{display:block;margin-bottom:3px}.fs p{margin:0;color:var(--mute);line-height:1.5}.fs p.cl{display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}.fs a{font-weight:600;color:inherit;text-decoration:underline}
 .pm{display:block;border:1px dashed var(--line);border-radius:14px;padding:13px 14px;margin:12px 0;text-decoration:none;color:inherit;font-size:13px}.pm b{display:block;font-size:14px}.pm span{display:block;color:var(--mute);margin-top:2px}.pm u{display:inline-block;margin-top:6px;font-weight:600}.pm[hidden],.pm.mob{display:none}aside #pma{margin-top:auto}@media(max-width:899px){.pm.mob{display:block}aside #pma{display:none}}
 </style></head><body>
@@ -240,6 +240,12 @@ async function trocar(i){const v=MY[0];if(!confirm("Trocar "+K[v].o+" por "+K[i]
  $("fi").close();await parar(v);if(MY.includes(v))return render();
  if(await salvar(i)){MY=[i];SEL=0;T="p";FLASH="Concurso trocado. Você será avisado por e-mail a cada mudança de fase."}else if(await salvar(v))MY=[v];render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fi],[data-tr],[data-fc]");if(!b)return;const s=b.dataset;if(s.fi!==undefined)abrirFicha(+s.fi);else if(s.tr!==undefined)trocar(+s.tr);else $("fi").close()});
+function guia(){try{if(localStorage.getItem("tc_guia"))return}catch(x){return}if(MY.length>1)return;
+ const P=[["Explore os concursos","Em Explorar, escolha a carreira e o estado. No mapa, a cor mostra a fase do concurso."],["Veja os detalhes e acompanhe","Toque em Ver detalhes do concurso para conferir remuneração, vagas e banca. Depois, toque em Acompanhar."],["Receba os avisos","Quando a fase mudar, você recebe um e-mail. O que você acompanha fica em Meus concursos."]];
+ let n=0;const d=document.createElement("dialog");d.id="gd";d.setAttribute("aria-label","Guia de primeiro acesso");document.body.appendChild(d);
+ const passo=()=>{d.innerHTML=`<div class="sub" style="margin:0">Passo ${n+1} de ${P.length}</div><h2 style="margin:6px 0 8px">${P[n][0]}</h2><p style="line-height:1.55;margin:0 0 16px">${P[n][1]}</p><button class="btn w" data-g="s">${n<P.length-1?"Próximo":"Começar"}</button>${n<P.length-1?'<button class="btn g w" data-g="p" style="margin-top:8px">Pular</button>':""}`};
+ d.addEventListener("click",e=>{const b=e.target.closest("[data-g]");if(!b)return;if(b.dataset.g=="s"&&n<P.length-1){n++;passo()}else d.close()});
+ d.addEventListener("close",()=>{try{localStorage.setItem("tc_guia","1")}catch(x){}d.remove()});passo();d.showModal()}
 async function parar(ci){const k=K[ci];if(!k)return;try{const f=k.id?"concurso_id=eq."+encodeURIComponent(k.id):"termo=eq."+encodeURIComponent(k.o);const r=await fetch(URL_SB+"/rest/v1/acompanhamentos?"+f,{method:"DELETE",headers:H(TK)});if(!r.ok)throw 0;MY=MY.filter(x=>x!=ci);SEL=0;T=MY.length?"c":"x";FLASH=""}catch(x){FLASH="Não foi possível remover agora. Tente novamente."}render()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();const b=e.target.closest("[data-stop]");if(b)parar(+b.dataset.stop)});
 (async()=>{
@@ -267,6 +273,7 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();c
   U=HI.map(x=>({c:K.findIndex(k=>String(k.id)==String(x.concurso_id)),t:"Passou para "+F[faseNum(x.fase_nova)-1],k:"f",d:dataBR(x.criado_em)})).filter(u=>u.c>=0);
   if(!MY.length)T="x";
   render();
+  guia();
  }catch(x){$("v").innerHTML='<h1>Painel de acompanhamento</h1><div class="card"><div class="sub">Não foi possível carregar seus dados no momento. Tente novamente em instantes.</div></div>'}
 })();
 </script><script>
