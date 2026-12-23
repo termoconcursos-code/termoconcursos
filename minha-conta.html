@@ -240,7 +240,7 @@ async function trocar(i){const v=MY[0];if(!confirm("Trocar "+K[v].o+" por "+K[i]
  $("fi").close();await parar(v);if(MY.includes(v))return render();
  if(await salvar(i)){MY=[i];SEL=0;T="p";FLASH="Concurso trocado. Você será avisado por e-mail a cada mudança de fase."}else if(await salvar(v))MY=[v];render()}
 document.addEventListener("click",e=>{const b=e.target.closest("[data-fi],[data-tr],[data-fc]");if(!b)return;const s=b.dataset;if(s.fi!==undefined)abrirFicha(+s.fi);else if(s.tr!==undefined)trocar(+s.tr);else $("fi").close()});
-function guia(){try{if(localStorage.getItem("tc_guia2"))return}catch(x){return}if(MY.length>1)return;
+function guia(){try{if(localStorage.getItem("tc_guia3_"+EM))return}catch(x){return}if(MY.length>1)return;
  const P=[["x","svg [data-st]","Filtre por estado","Toque em um estado no mapa para ver os concursos da sua região."],
   ["x","[data-fi]","Acompanhe um concurso","Veja os detalhes e toque em Acompanhar para receber um e-mail a cada mudança de fase."],
   ["c",'#nav [data-t="c"]',"Seus concursos em um só lugar","Tudo o que você acompanha fica nesta aba, com a fase atual de cada um."]];
@@ -258,7 +258,7 @@ function guia(){try{if(localStorage.getItem("tc_guia2"))return}catch(x){return}i
   alvo.scrollIntoView({block:n==0?"start":"center",behavior:"instant"});if(n==0)scrollBy(0,-90);por()};
  d.addEventListener("click",e=>{e.stopPropagation();const b=e.target.closest("[data-g]");if(!b)return;if(b.dataset.g=="s"&&n<P.length-1){n++;passo()}else d.close()});
  addEventListener("resize",por);addEventListener("scroll",por,true);
- d.addEventListener("close",()=>{try{localStorage.setItem("tc_guia2","1")}catch(x){}removeEventListener("resize",por);removeEventListener("scroll",por,true);d.remove();T="x";render();scrollTo(0,0)});
+ d.addEventListener("close",()=>{try{localStorage.setItem("tc_guia3_"+EM,"1")}catch(x){}removeEventListener("resize",por);removeEventListener("scroll",por,true);d.remove();T="x";render();scrollTo(0,0)});
  d.showModal();passo()}
 async function parar(ci){const k=K[ci];if(!k)return;try{const f=k.id?"concurso_id=eq."+encodeURIComponent(k.id):"termo=eq."+encodeURIComponent(k.o);const r=await fetch(URL_SB+"/rest/v1/acompanhamentos?"+f,{method:"DELETE",headers:H(TK)});if(!r.ok)throw 0;MY=MY.filter(x=>x!=ci);SEL=0;T=MY.length?"c":"x";FLASH=""}catch(x){FLASH="Não foi possível remover agora. Tente novamente."}render()}
 document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();const b=e.target.closest("[data-stop]");if(b)parar(+b.dataset.stop)});
