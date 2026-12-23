@@ -155,7 +155,7 @@ return `<h1>Minha conta</h1><div class="sub">${esc(EM)}</div>
 <div class="card"><h2>Segurança</h2><input class="xsearch" id="np" type="password" autocomplete="new-password" placeholder="Nova senha (mínimo 8 caracteres)" aria-label="Nova senha"><button class="btn g w" id="npb" style="margin-top:8px">Alterar senha</button><div class="sub" id="npm" aria-live="polite"></div></div>
 <div class="card"><h2>Ajuda</h2>${ln("mailto:termoconcursos@gmail.com?subject=Suporte%20TermoConcursos","Falar com o suporte")}${ln("termos.html","Termos de Uso")}${ln("privacidade.html","Política de Privacidade")}<button class="btn g w" data-out style="margin-top:12px">Sair da conta</button></div>`}
 document.addEventListener("click",async e=>{if(e.target.id!="npb")return;const v=$("np").value,m=$("npm");if(v.length<8){m.textContent="Use pelo menos 8 caracteres.";return}m.textContent="Salvando…";try{const r=await fetch(URL_SB+"/auth/v1/user",{method:"PUT",headers:{...H(TK),"Content-Type":"application/json"},body:JSON.stringify({password:v})});if(!r.ok)throw 0;$("np").value="";m.textContent="Senha alterada."}catch(x){m.textContent="Não foi possível alterar. Entre novamente na conta e tente de novo."}});
-const AR=["Segurança pública","Educação","Tribunais","Fiscal","Saúde"];
+const AR=["Segurança pública","Educação","Tribunais","Fiscal","Saúde","Bancária","Administrativa"];
 let XA=-1,XF="e",XSEL=null,XI=null,XQ="";
 const norm=t=>t.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
 const xk=()=>K.map((k,i)=>[k,i]).filter(([k])=>!k.h&&(XA<0||k.a==XA)&&(XF=="f"?k.uf=="BR":k.uf!="BR")).sort((a,b)=>b[0].f-a[0].f);
@@ -218,7 +218,7 @@ const URL_SB="https://nvzzhmbxioktgbbmfxzz.supabase.co",KEY="sb_publishable_9nnt
 const H=tk=>({apikey:KEY,Authorization:"Bearer "+(tk||KEY)});
 const esc=x=>String(x==null?"":x).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 function faseNum(v){if(typeof v=="number")return Math.min(5,Math.max(1,v));const n=parseInt(v);if(n>=1&&n<=5)return n;const t=String(v||"").toLowerCase();const i=F.findIndex(x=>t.includes(x.toLowerCase()));return i>=0?i+1:1}
-const CAR={seguranca:0,educacao:1,tribunais:2,fiscal:3,saude:4};
+const CAR={seguranca:0,educacao:1,tribunais:2,fiscal:3,saude:4,bancaria:5,administrativa:6};
 let TK=null,EM="",LIM=1,PN="Livre",PA=null;
 const dataBR=d=>{if(!d)return"";const x=new Date(d);return isNaN(x)?"":x.toLocaleDateString("pt-BR")};
 const kv=k=>{const r=[["Carreira",AR[k.a]||"—"],["Abrangência",k.uf=="BR"?"Federal":sname(k.uf)||"—"]];if(k.up)r.push(["Última atualização",k.up]);if(k.ad)r.push(["Adiamentos",k.ad]);return r.map(([a,b])=>`<div><span>${a}</span><b>${esc(b)}</b></div>`).join("")};
@@ -269,4 +269,14 @@ document.addEventListener("click",e=>{if(e.target.closest("[data-out]"))sair();c
   render();
  }catch(x){$("v").innerHTML='<h1>Painel de acompanhamento</h1><div class="card"><div class="sub">Não foi possível carregar seus dados no momento. Tente novamente em instantes.</div></div>'}
 })();
-</script></body></html>
+</script><script>
+// Suporte: mailto falha em quem não tem app de e-mail configurado; mostra opções
+document.addEventListener("click",function(e){var a=e.target.closest('a[href^="mailto:"]');if(!a||a.closest("#sup"))return;e.preventDefault();
+var m="contato@termoconcursos.com.br",s="Suporte TermoConcursos",o=document.getElementById("sup");if(o)o.remove();
+o=document.createElement("div");o.id="sup";o.style.cssText="position:fixed;inset:0;z-index:99999;background:rgba(0,0,0,.65);display:flex;align-items:center;justify-content:center;padding:20px";
+var b='display:block;width:100%;box-sizing:border-box;margin-top:10px;padding:12px;border-radius:10px;border:1px solid #747775;background:#fff;color:#1f1f1f;font:600 15px sans-serif;text-align:center;text-decoration:none;cursor:pointer';
+o.innerHTML='<div role="dialog" aria-label="Suporte" style="background:#17181c;color:#fff;border-radius:14px;padding:20px;max-width:340px;width:100%;font:15px sans-serif"><strong>Suporte</strong><p style="word-break:break-all">'+m+'</p><button type="button" data-c style="'+b+'">Copiar e-mail</button><a target="_blank" rel="noopener" style="'+b+'" href="https://mail.google.com/mail/?view=cm&to='+m+'&su='+encodeURIComponent(s)+'">Escrever no Gmail</a><a style="'+b+'" href="mailto:'+m+'?subject='+encodeURIComponent(s)+'">Abrir app de e-mail</a><button type="button" data-x style="'+b+'">Fechar</button></div>';
+o.onclick=function(v){if(v.target===o||v.target.closest("[data-x]"))o.remove();var c=v.target.closest("[data-c]");if(c)navigator.clipboard.writeText(m).then(function(){c.textContent="Copiado"},function(){c.textContent="Selecione o e-mail e copie"})};
+document.body.appendChild(o)},true);
+</script>
+</body></html>

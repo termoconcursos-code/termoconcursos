@@ -1,12 +1,11 @@
-// Link geral da loja de afiliado: usado quando o concurso não tem curso específico.
+// Link geral da loja de afiliado: usado só quando o concurso ainda não tem curso específico.
 const CURSO_GERAL="https://mais.app/MOpZmX";
-// Curso específico: "nome do concurso exatamente como no site": "link de afiliado",
+// Cursos por concurso (nome exatamente como no site). Até 3 por concurso. Exemplo:
+// "Polícia Civil de Minas Gerais (PC MG)":[{nome:"Nome do curso",link:"https://mais.app/xxxx",para:"quem está começando",limite:"o que o curso não oferece"}],
 const CURSOS={
 };
 function cursoHtml(orgao,momento){
- const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";"),o=e(orgao),esp=CURSOS[orgao];
- const t=momento=="e"?"Já estuda para "+o+"? Hora de afiar a preparação.":"Não sabe por onde começar para "+o+"?";
- const p=esp?(momento=="e"?"Revise e pratique com um curso voltado para o seu concurso.":"Siga um curso organizado e pare de perder tempo decidindo o que estudar."):"Encontre o curso para o seu concurso e organize a sua preparação.";
- const b=esp?(momento=="c"?"Começar minha preparação":"Ver o curso"):"Ver cursos";
- return '<div style="border:1px solid var(--line);border-radius:14px;padding:14px;margin-top:14px;text-align:left"><b style="display:block;font-size:15px">'+t+'</b><div class="sub" style="margin:6px 0 10px">'+p+'</div><a class="btn" data-curso href="'+e(esp||CURSO_GERAL)+'" target="_blank" rel="sponsored noopener noreferrer" style="display:block;text-align:center;text-decoration:none;padding:12px">'+b+'</a><div class="sub" style="font-size:12px;margin-top:8px">Publicidade. Link de afiliado: podemos receber comissão, sem custo adicional para você.</div></div>';
+ const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");
+ const L=(CURSOS[orgao]||[{nome:"Cursos para o seu concurso",link:CURSO_GERAL,para:momento=="e"?"quem já estuda e quer reforçar a preparação.":"quem quer organizar os estudos.",geral:1}]).slice(0,3);
+ return '<div style="margin-top:16px;text-align:left"><b style="display:block;font-size:15px;margin-bottom:8px">Cursos indicados</b>'+L.map(x=>'<div style="border:1px solid var(--line);border-radius:14px;padding:12px;margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:10px;align-items:flex-start"><b style="font-size:14px">'+e(x.nome)+'</b><span style="flex:none;border:1px solid var(--line);border-radius:99px;padding:3px 9px;font-size:10px;font-weight:700;color:var(--mute)">PUBLICIDADE</span></div><div class="sub" style="font-size:13px;margin:8px 0">'+(x.para?"Indicado para: "+e(x.para):"")+(x.limite?"<br>Limitação: "+e(x.limite):"")+'</div><a class="btn g ghost" data-curso href="'+e(x.link)+'" target="_blank" rel="sponsored noopener noreferrer" style="display:inline-block;text-decoration:none">'+(x.geral?"Ver cursos":"Ver curso")+'</a></div>').join("")+'<div class="sub" style="font-size:12px">Links de afiliado: podemos receber comissão, sem custo adicional para você.</div></div>';
 }
