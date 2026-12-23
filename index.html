@@ -303,6 +303,8 @@ async function acompanhar(p){let tk=null;try{tk=localStorage.getItem("tc_token")
   if(r.ok)return"ok";if(r.status==409)return"dup";const t=await r.text().catch(()=>"");return/limite_(livre|plano)/i.test(t)?"limite":"erro"}catch(e){return"erro"}}
 const msgAcomp=(r,p)=>{const n=esc(p.orgao||p.termo||"este concurso");return r=="ok"?"Pronto! Você está acompanhando <b>"+n+"</b>. Avisaremos por e-mail a cada mudança de fase.":r=="dup"?"Você já acompanha <b>"+n+"</b>.":r=="limite"?"No plano Livre você acompanha 1 concurso, e você já acompanha um. Para acompanhar mais concursos e receber todas as movimentações, conheça o <a href=\"#planos\" style=\"text-decoration:underline\">plano Monitor</a>.":"Não foi possível ativar o aviso agora. Tente de novo em instantes."};
 function guardarSessao(j){try{localStorage.setItem("tc_token",j.access_token);if(j.refresh_token)localStorage.setItem("tc_rt",j.refresh_token)}catch(x){}}
+function avisoEnviado(b,m,s){const txt=b.textContent,est=m.style.cssText;m.style.cssText="border:1px solid #2e9e5b;border-radius:10px;padding:12px;margin:10px 0;font-weight:600";b.before(m);
+ setTimeout(function passo(){if(s>0){b.disabled=true;b.textContent="Confirmação enviada ("+s--+"s)";setTimeout(passo,1000)}else{b.disabled=false;b.textContent=txt;m.style.cssText=est}},0)}
 function msgErro(r,j){const c=String(j.error_code||j.code||""),t=String(j.msg||j.message||j.error_description||"");
  if(r.status==429||/rate_limit/.test(c))return"Muitas tentativas. Aguarde alguns minutos e tente novamente.";
  if(c=="invalid_credentials")return"E-mail ou senha incorretos.";
@@ -326,7 +328,10 @@ async function autenticar(up,v,pw,m,b,pw2){
    const j=await r.json().catch(()=>({}));
    if(r.ok&&!((j.identities&&!j.identities.length)||(j.user&&j.user.identities&&!j.user.identities.length))){TCA.ev("cadastro_ok");if(window.tcTrack)tcTrack("CompleteRegistration")}
    if(r.ok&&j.access_token){guardarSessao(j);location.reload();return}
-   if(r.ok){m.textContent=(j.identities&&!j.identities.length)||(j.user&&j.user.identities&&!j.user.identities.length)?"Este e-mail já possui cadastro. Use Entrar ou redefina sua senha.":"Enviamos uma mensagem de confirmação para "+v+". Abra o e-mail e confirme o cadastro para acessar sua conta. Verifique também a caixa de spam."}
+   const rep=r.status==429&&/only request this after/i.test(String(j.msg||j.message||""));
+   const ja=r.ok&&((j.identities&&!j.identities.length)||(j.user&&j.user.identities&&!j.user.identities.length));
+   if(ja)m.textContent="Este e-mail já possui cadastro. Use Entrar ou redefina sua senha.";
+   else if(r.ok||rep){m.textContent="Enviamos uma mensagem de confirmação para "+v+". Abra o e-mail e confirme o cadastro. Verifique também a caixa de spam.";avisoEnviado(b,m,rep?parseInt((String(j.msg||j.message).match(/after (\d+)/)||[])[1])||60:60)}
    else m.textContent=msgErro(r,j)
   }else{
    const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:hd,body:JSON.stringify({email:v,password:pw})});
