@@ -3,6 +3,15 @@ const CURSO_GERAL="https://mais.app/MOpZmX";
 // Cursos por concurso (nome exatamente como no site). Até 3 por concurso. Exemplo:
 // "Polícia Civil de Minas Gerais (PC MG)":[{nome:"Nome do curso",link:"https://mais.app/xxxx",para:"quem está começando",limite:"o que o curso não oferece"}],
 const CURSOS={
+"Polícia Civil do Acre (PC AC)":[{nome:"Cursos para PC AC",link:"https://mais.app/W2WCSe",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil de Pernambuco (PC PE)":[{nome:"Cursos para PC PE",link:"https://mais.app/a22sbw",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil do Tocantins (PC TO)":[{nome:"Cursos para PC TO",link:"https://mais.app/WVCrjS",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil do Rio de Janeiro (PCERJ)":[{nome:"Cursos para PC RJ",link:"https://mais.app/5hPxMX",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil de Minas Gerais (PC MG)":[{nome:"Cursos para PC MG",link:"https://mais.app/TfTD1z",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil do DF (PC DF)":[{nome:"Cursos para PC DF",link:"https://mais.app/09P1Dh",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil do Mato Grosso (PC MT)":[{nome:"Cursos para PC MT",link:"https://mais.app/0hrMRI",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil do Pará (PC PA)":[{nome:"Cursos para PC PA",link:"https://mais.app/Hdxe4c",para:"quem quer se preparar para este concurso.",geral:1}],
+"Polícia Civil de São Paulo (PC SP)":[{nome:"Cursos para PC SP",link:"https://mais.app/s7vAAk",para:"quem quer se preparar para este concurso.",geral:1}],
 };
 function cursoHtml(orgao,momento){
  const e=s=>String(s).replace(/[&<>"']/g,c=>"&#"+c.charCodeAt(0)+";");

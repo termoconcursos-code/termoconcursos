@@ -305,6 +305,8 @@ const msgAcomp=(r,p)=>{const n=esc(p.orgao||p.termo||"este concurso");return r==
 function guardarSessao(j){try{localStorage.setItem("tc_token",j.access_token);if(j.refresh_token)localStorage.setItem("tc_rt",j.refresh_token)}catch(x){}}
 function avisoEnviado(b,m,s){const txt=b.textContent,est=m.style.cssText;m.style.cssText="border:1px solid #2e9e5b;border-radius:10px;padding:12px;margin:10px 0;font-weight:600";b.before(m);
  setTimeout(function passo(){if(s>0){b.disabled=true;b.textContent="Confirmação enviada ("+s--+"s)";setTimeout(passo,1000)}else{b.disabled=false;b.textContent=txt;m.style.cssText=est}},0)}
+function botaoReenviar(v,m){const a=document.createElement("button");a.type="button";a.className="btn ghost";a.style.cssText="display:block;width:100%;margin-top:10px";a.textContent="Reenviar e-mail de confirmação";m.appendChild(a);
+ a.onclick=async e=>{e.stopPropagation();a.disabled=true;a.textContent="Enviando...";try{const r=await fetch(SUPABASE_URL+"/auth/v1/resend?redirect_to="+encodeURIComponent(location.origin+location.pathname),{method:"POST",headers:{"Content-Type":"application/json",apikey:SUPABASE_KEY},body:JSON.stringify({type:"signup",email:v})});if(r.ok)m.textContent="Novo e-mail enviado. Abra somente a mensagem mais recente e clique no link.";else{a.textContent="Aguarde 1 minuto e toque novamente";a.disabled=false}}catch(x){a.textContent="Sem conexão. Tente novamente";a.disabled=false}}}
 function msgErro(r,j){const c=String(j.error_code||j.code||""),t=String(j.msg||j.message||j.error_description||"");
  if(r.status==429||/rate_limit/.test(c))return"Muitas tentativas. Aguarde alguns minutos e tente novamente.";
  if(c=="invalid_credentials")return"E-mail ou senha incorretos.";
@@ -337,7 +339,8 @@ async function autenticar(up,v,pw,m,b,pw2){
    const r=await fetch(SUPABASE_URL+"/auth/v1/token?grant_type=password",{method:"POST",headers:hd,body:JSON.stringify({email:v,password:pw})});
    const j=await r.json().catch(()=>({}));
    if(r.ok&&j.access_token){guardarSessao(j);location.reload();return}
-   m.textContent=msgErro(r,j)
+   m.textContent=msgErro(r,j);
+   if(String(j.error_code||j.code||"")=="email_not_confirmed")botaoReenviar(v,m)
   }
  }catch(x){m.textContent="Sem conexão. Tente novamente."}
  b.disabled=false}
@@ -377,7 +380,7 @@ document.addEventListener("click",e=>{const a=e.target.closest("#mja");if(!a)ret
 document.addEventListener("click",e=>{const a=e.target.closest('a[href="minha-conta.html"]');if(!a)return;let k=null;try{k=localStorage.getItem("tc_token")}catch(x){}if(k)return;e.preventDefault();setTab("in");$("aviso").scrollIntoView({block:"center",behavior:"smooth"})});
 (async function(){
  const h=new URLSearchParams(location.hash.slice(1)),t=h.get("access_token");
- if(h.get("error")){history.replaceState(null,"",location.pathname+location.search);setTab("in");let g=null;try{g=localStorage.getItem("tc_g");localStorage.removeItem("tc_g")}catch(x){}$("gomsg").textContent=g?"Não foi possível entrar com o Google. Tente novamente.":"O link utilizado expirou ou é inválido. Solicite uma nova redefinição de senha.";return}
+ if(h.get("error")){history.replaceState(null,"",location.pathname+location.search);setTab("in");let g=null;try{g=localStorage.getItem("tc_g");localStorage.removeItem("tc_g")}catch(x){}$("gomsg").textContent=g?"Não foi possível entrar com o Google. Tente novamente.":"Este link expirou ou já foi usado. Tente entrar. Se o e-mail ainda não estiver confirmado, você poderá pedir um novo envio. Para senha, peça uma nova redefinição.";return}
  if(t){guardarSessao({access_token:t,refresh_token:h.get("refresh_token")});history.replaceState(null,"",location.pathname+location.search)}
  if(t&&h.get("type")=="recovery"){novaSenha();return}
  let tk=null;try{tk=localStorage.getItem("tc_token")}catch(x){}
@@ -449,7 +452,7 @@ function R(){const c=CONC.find(x=>x.orgao==ORG_MAIS)||{fase:1,orgao:ORG_MAIS,esf
  const back=`<button class="bk" data-back="1" type="button">← Voltar</button>`;
  $("dh").innerHTML=`<div class="sub">Ficha do concurso</div><h2 style="font-size:21px;margin:4px 0 0">${esc(ORG_MAIS)}</h2>`;
  if(ST.t=="a"||!ST.t){$("db").innerHTML=`<div class="ph"><i style="background:${COR(f)}"></i>${LV[f].n}</div>${nx?`<div class="pn">Próxima etapa: ${nx.n}</div>`:""}${ad?`<div class="sub" style="color:#ff8a8a">Adiado ${ad} ${ad==1?"vez":"vezes"}</div>`:""}
- ${fichaHtml(c,f)}${f<5?`<div class="sub" style="margin-top:14px">${REF[f]||REF[1]}</div><button class="btn" data-avise="1" type="button" style="width:100%;margin-top:10px">Avisar quando a fase mudar · grátis (${LIVRE} concurso)</button>`:""}<div class="pt">Qual é o seu momento hoje?</div><button class="op" data-m="e">Já estou estudando</button><button class="op" data-m="c">Estou começando do zero</button>`}
+ ${fichaHtml(c,f)}${f<5?`<div class="sub" style="margin-top:14px">${REF[f]||REF[1]}</div><button class="btn" data-avise="1" type="button" style="width:100%;margin-top:10px">Avisar quando a fase mudar · grátis (${LIVRE} concurso)</button>`:""}<div class="pt">Qual é o seu momento hoje?</div><button class="op" data-m="e">Já estudo para este concurso</button><button class="op" data-m="c">Quero começar</button>`}
  else if(ST.t=="e"){$("db").innerHTML=`${back}<div class="rs">Perder um prazo pode custar a sua vaga.</div><div class="sub">Inscrição, isenção e retificações têm data para acabar. ${nx?`Avisamos você assim que passar para <b>${nx.n}</b>, sem precisar conferir o Diário Oficial todo dia.`:"Avisamos você se houver qualquer alteração na situação deste concurso."}</div><div class="sub" style="margin-top:14px">${REF[f]||REF[1]}</div><button class="btn" data-avise="1" type="button" style="width:100%;margin-top:10px">Avisar quando a fase mudar · grátis (${LIVRE} concurso)</button><div class="sub" style="margin-top:8px">Grátis para 1 concurso.</div>`}
  else if(ST.t=="conta"){viewConta(ST)}
  else{$("db").innerHTML=`${back}<div class="rs">Comece antes da concorrência.</div><div class="sub">${f==5?"O edital já foi publicado: confira as matérias e o prazo e comece agora.":`Este concurso está em <b>${LV[f].n}</b> e ainda não tem edital. Quem começa agora chega à prova mais preparado.`}</div>${cursoHtml(ORG_MAIS,ST.t)}<div class="sub" style="margin-top:14px">${REF[f]||REF[1]}</div><button class="btn" data-avise="1" type="button" style="width:100%;margin-top:10px">Avisar quando a fase mudar · grátis (${LIVRE} concurso)</button><div class="sub" style="margin-top:8px">Grátis para 1 concurso.</div>`}}
