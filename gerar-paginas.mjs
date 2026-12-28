@@ -36,7 +36,7 @@ const br = (iso) => iso.split("-").reverse().join("/");
 
 async function carregar() {
   if (process.env.DADOS_JSON) return JSON.parse(fs.readFileSync(process.env.DADOS_JSON, "utf8"));
-  const r = await fetch(`${SUPABASE_URL}/rest/v1/concursos?select=id,orgao,esfera,carreira,abrangencia,fase,motivo,link_oficial,adiamentos&status=eq.publicado&limit=2000`, { headers: { apikey: SUPABASE_KEY } });
+  const r = await fetch(`${SUPABASE_URL}/rest/v1/concursos?select=id,orgao,esfera,carreira,abrangencia,fase,motivo,link_oficial,adiamentos,cargos,vagas,remuneracao,remuneracao_origem,banca,requisitos,inscricoes&status=eq.publicado&limit=2000`, { headers: { apikey: SUPABASE_KEY } });
   if (!r.ok) throw new Error("Supabase respondeu " + r.status);
   const j = await r.json();
   if (!Array.isArray(j)) throw new Error("Resposta inesperada do Supabase");
@@ -45,13 +45,14 @@ async function carregar() {
 
 const barra = (f) => `<span class="bar" aria-hidden="true">${[1, 2, 3, 4, 5].map((i) => `<i${i <= f ? ` style="background:${COR[f]}"` : ""}></i>`).join("")}</span>`;
 
+const LINKS = () => globalThis.linkDe;
 function card(c) {
   const f = fase(c), u = urlOk(c.link_oficial), ad = parseInt(c.adiamentos, 10) || 0;
   return `<details class="it" data-o="${esc(c.orgao)}"><summary><span class="nm">${esc(c.orgao)}</span><span class="lv" style="background:${COR[f]}">${NOME_FASE[f]}</span>${barra(f)}</summary>
 <div class="dt"><div><div class="k">Situação</div>${esc(SIT[f])}</div>
 ${c.motivo ? `<div><div class="k">O que está acontecendo</div>${esc(c.motivo)}</div>` : ""}
 ${ad > 0 ? `<div class="k" style="color:#ff8a8a">Adiado ${ad} ${ad === 1 ? "vez" : "vezes"}</div>` : ""}
-<div class="ac"><a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a>${u ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>` : ""}</div></div></details>`;
+<div class="ac">${LINKS()?.get(c.id) ? `<a class="src" href="${LINKS().get(c.id)}">Ver página do concurso</a>` : ""}<a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a>${u ? `<a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a>` : ""}</div></div></details>`;
 }
 
 // Medição anônima, no mesmo formato do index.html (tabela eventos, sem IP/e-mail). Respeita "Ignorar minhas visitas".
@@ -157,6 +158,64 @@ ${medicao(e)}
 `;
 }
 
+// ===== Páginas por concurso (teste). Para liberar mais, aumente o LIMITE. =====
+const LIMITE = 10;
+const PASTA_C = `${PASTA}/orgao`;
+const ufDe = (c) => String(c.abrangencia || "").toUpperCase();
+function enderecos(todos) {
+  const usados = new Set(), m = new Map();
+  for (const c of [...todos].sort((a, b) => String(a.id).localeCompare(String(b.id), "en", { numeric: true }))) {
+    const b = slug(`${c.orgao} ${slug(String(c.orgao)).split("-").includes(ufDe(c).toLowerCase()) ? "" : ufDe(c)}`);
+    let s = b, i = 2;
+    while (usados.has(s)) s = `${b}-${i++}`;
+    usados.add(s); m.set(c, `${PASTA_C}/${s}.html`);
+  }
+  return m;
+}
+// Quem já tem página continua; vagas novas só para concurso com sinal (fase 2+), do mais avançado ao menos.
+function escolher(todos, end) {
+  const tem = todos.filter((c) => fs.existsSync(end.get(c)));
+  const novos = todos.filter((c) => !tem.includes(c) && fase(c) >= 2)
+    .sort((a, b) => fase(b) - fase(a) || String(b.motivo || "").length - String(a.motivo || "").length);
+  return [...tem, ...novos.slice(0, Math.max(0, LIMITE - tem.length))];
+}
+const ORIGEM = (o) => !o ? "" : o === "edital" ? " (edital)" : o === "ultimo_edital" ? " (último edital)" : " (referência da carreira)";
+function paginaConcurso(c, caminho) {
+  const f = fase(c), uf = ufDe(c), e = ESTADOS.find((x) => x.uf === uf), u = urlOk(c.link_oficial);
+  const url = `${SITE}/${caminho}`;
+  const titulo = `Concurso ${c.orgao}: situação e edital | TermoConcursos`;
+  const desc = `Concurso ${c.orgao}: ${SIT[f].toLowerCase()}. Acompanhe e receba aviso por e-mail quando a fase mudar.`;
+  const campos = [["Cargos", c.cargos], ["Vagas", c.vagas], ["Remuneração", c.remuneracao && c.remuneracao + ORIGEM(c.remuneracao_origem)], ["Banca", c.banca], ["Exigências", c.requisitos], ["Inscrições", c.inscricoes]]
+    .filter(([, v]) => v).map(([k, v]) => `<div class="box"><div class="k">${k}</div>${esc(v)}</div>`).join("");
+  const base = pagina(e || ESTADOS[0], []);
+  const cab = base.slice(base.indexOf("<style>"), base.indexOf('<main class="c">'));
+  return `<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><link rel="icon" type="image/png" href="/favicon.png">
+<title>${esc(titulo)}</title>
+<meta name="description" content="${esc(desc)}">
+<link rel="canonical" href="${url}">
+<meta property="og:url" content="${url}"><meta property="og:title" content="${esc(titulo)}"><meta property="og:description" content="${esc(desc)}"><meta property="og:image" content="${SITE}/preview.png">
+<meta name="x-atualizado" content="${hojeISO}">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+${cab}<main class="c">
+<div class="hero"><h1>Concurso ${esc(c.orgao)}</h1>
+<div class="top"><span class="lv big" style="background:${COR[f]}">${NOME_FASE[f]}</span>${barra(f)}</div>
+<p class="lead">${esc(SIT[f])}.</p>
+<a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a></div>
+${c.motivo ? `<section><h2>O que está acontecendo</h2><div class="box">${esc(c.motivo)}</div></section>` : ""}
+${campos ? `<section><h2>Ficha do concurso</h2>${campos}</section>` : ""}
+${u ? `<p><a class="src" href="${esc(u)}" target="_blank" rel="noopener noreferrer">Ver fonte oficial</a></p>` : ""}
+${e ? `<p><a class="chip" href="/${PASTA}/${e.slug}.html">Todos os concursos ${esc(e.em)}</a></p>` : ""}
+<div class="sub">O termômetro não garante a publicação do edital. Dados atualizados em ${br(hojeISO)}.</div>
+<div class="foot">© 2026 TermoConcursos. Portal informativo independente. · <a href="/termos.html">Termos de Uso</a> · <a href="/privacidade.html">Política de Privacidade</a></div>
+</main>
+<div class="fix"><a class="btn" href="/#aviso" data-av="1">Receber alerta grátis por e-mail</a></div>
+${medicao({ uf }).replace('pg:"estado"', 'pg:"concurso"')}
+</body></html>
+`;
+}
+
 // Mantém o arquivo antigo (e a data antiga) quando só a data mudaria, para não gerar commit todo dia.
 const norm = (h) => h.replace(/<meta name="x-atualizado" content="[\d-]+">/, "<DATA>").replace(/Dados atualizados em [\d/]+/, "<DATA>");
 const dataDe = (h) => (h.match(/<meta name="x-atualizado" content="([\d-]+)">/) || [])[1];
@@ -164,7 +223,11 @@ const dataDe = (h) => (h.match(/<meta name="x-atualizado" content="([\d-]+)">/) 
 const todos = await carregar();
 fs.mkdirSync(PASTA, { recursive: true });
 const urls = [];
+const end = enderecos(todos);
+const comPagina = escolher(todos, end);
+const linkDe = new Map(comPagina.map((c) => [c.id, `/${end.get(c)}`]));
 let mudou = 0;
+globalThis.linkDe = linkDe;
 for (const e of ESTADOS) {
   const arq = `${PASTA}/${e.slug}.html`;
   let html = pagina(e, todos), data = hojeISO;
@@ -175,7 +238,20 @@ for (const e of ESTADOS) {
   if (!fs.existsSync(arq) || fs.readFileSync(arq, "utf8") !== html) { fs.writeFileSync(arq, html); mudou++; }
   if (!html.includes('content="noindex')) urls.push([`${SITE}/${PASTA}/${e.slug}.html`, data]);
 }
+fs.mkdirSync(PASTA_C, { recursive: true });
+const vivos = new Set();
+for (const c of comPagina) {
+  const arq = end.get(c);
+  vivos.add(arq);
+  let html = paginaConcurso(c, arq), data = hojeISO;
+  const velho = fs.existsSync(arq) ? fs.readFileSync(arq, "utf8") : "";
+  if (velho && norm(velho) === norm(html)) { html = velho; data = dataDe(velho) || hojeISO; }
+  if (velho !== html) fs.writeFileSync(arq, html);
+  urls.push([`${SITE}/${arq}`, data]);
+}
+// Remove páginas de concursos que saíram do ar (nunca apaga se o banco vier vazio).
+if (todos.length) for (const a of fs.readdirSync(PASTA_C)) if (!vivos.has(`${PASTA_C}/${a}`)) fs.unlinkSync(`${PASTA_C}/${a}`);
 const base = ["/", "/termos.html", "/privacidade.html"].map((p) => `  <url><loc>${SITE}${p}</loc></url>`);
 const sm = `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${[...base, ...urls.map(([u, d]) => `  <url><loc>${u}</loc><lastmod>${d}</lastmod></url>`)].join("\n")}\n</urlset>\n`;
 if (!fs.existsSync("sitemap.xml") || fs.readFileSync("sitemap.xml", "utf8") !== sm) fs.writeFileSync("sitemap.xml", sm);
-console.log(`Páginas: ${ESTADOS.length} (alteradas: ${mudou}). No sitemap: ${urls.length} de estados.`);
+console.log(`Páginas: ${ESTADOS.length} (alteradas: ${mudou}). No sitemap: ${urls.length} no total. Páginas de concurso: ${comPagina.length}.`);
