@@ -590,7 +590,7 @@ REGRAS GERAIS
 - Nunca invente. Sem fonte confiável, deixe o campo vazio e escreva "não confirmado" em observacao. Prefira vazio a dado duvidoso.
 - Não altere a fase. Se a fase do site contradiz a situação real, ou se dois registros parecem ser o mesmo concurso, avise em observacao.
 - Mantenha a coluna id exatamente como recebida.
-- Em fonte, coloque o link https principal que sustenta os dados (edital, ato oficial ou site do órgão).
+- Em fonte, escreva o endereço completo, sem colchetes nem numeração. Coloque o link https principal que sustenta os dados (edital, ato oficial ou site do órgão).
 
 FORMATO DA RESPOSTA
 Responda SOMENTE com uma tabela CSV dentro de um bloco de código, com este cabeçalho exato, aspas duplas em todos os campos e uma linha por concurso:
@@ -603,7 +603,7 @@ CONCURSOS
   return "Você é o revisor de cadastro do TermoConcursos, um site brasileiro que acompanha a fase de concursos públicos. Hoje é "+D+".\n\nA tabela CSV no final tem registros pendentes. Enquadre cada um no padrão do site, sem inventar informação.\n\nPADRÃO DO SITE\n- orgao: nome curto, sem manchete, com no máximo 50 caracteres e sem dois-pontos. Estaduais: \"Órgão (UF)\", por exemplo \"Polícia Militar (SP)\". Federais: só o nome, por exemplo \"PRF\". Não usar as palavras edital, vagas, concurso, inscrições ou banca no nome.\n- uf: sigla do estado ou FEDERAL.\n- carreira: exatamente uma destas: seguranca, educacao, tribunais, fiscal, saude, bancaria, administrativa.\n- situacao: uma frase curta e factual sobre o momento atual, com no máximo 180 caracteres, sem sensacionalismo e sem prometer data de edital.\n- inscricoes: período das inscrições, se houver (exemplo: 04/12/2026 a 23/12/2026). Se não houver ou não tiver certeza, deixe vazio.\n- link: endereço oficial (começando com https) do órgão ou da banca. Se não achar, deixe vazio.\n- A fase NÃO pode ser alterada.\n\nREGRAS\n- Use só o que estiver confirmado em fonte oficial ou reportagem confiável. Se não confirmar, mantenha o valor original e escreva \"não confirmado\" em observacao.\n- Mantenha a coluna id exatamente como recebida.\n- Responda SOMENTE com uma tabela CSV, dentro de um bloco de código, com este cabeçalho exato:\nid,orgao,uf,carreira,situacao,inscricoes,link,observacao\n- Aspas duplas em todos os campos e uma linha por registro.\n\nREGISTROS\n"+tab}
  const tab="id,orgao,uf,fase_no_site,situacao_no_site,inscricoes,link\n"+l.map(c=>[c.id,c.orgao,c.abrangencia,c.fase,c.motivo,c.inscricoes,c.link_oficial].map(qcsv).join(",")).join("\n");
  const tp="id,orgao,uf,fase,situacao,inscricoes,link,ultima_atualizacao\n"+l.map(c=>[c.id,c.orgao,c.abrangencia,c.fase,c.motivo,c.inscricoes,c.link_oficial,c.atualizado_em?new Date(c.atualizado_em).toLocaleDateString("pt-BR"):""].map(qcsv).join(",")).join("\n");
- return "Você é o revisor do TermoConcursos, um site brasileiro que acompanha a fase de concursos públicos. Hoje é "+D+".\n\nPara cada concurso da tabela no final, pesquise em fontes oficiais (site do órgão, site da banca, Diário Oficial) se há FATO NOVO ou se o que está no site está ERRADO.\n\nFASES DO SITE\n1 Sem sinal · 2 Em estudo · 3 Autorizado · 4 Edital iminente (banca contratada, edital próximo) · 5 Edital publicado\n\nO QUE DEVOLVER (somente estes casos)\n- tipo \"fase\": o concurso mudou de fase por um fato que o site ainda não registra.\n- tipo \"inscricoes\": o período de inscrições foi aberto, prorrogado ou reaberto, ou o site informa um período errado.\n- tipo \"erro\": uma informação publicada no site está errada. Diga em observacao o que está errado.\n\nO QUE NÃO DEVOLVER\n- Notícia que repete o que já está na coluna situacao, mesmo com outras palavras ou em outro portal.\n- Fato anterior à data de ultima_atualizacao, salvo se o site estiver errado.\n- Edital com inscrições já encerradas que o site ainda não registra como publicado. Não sugira a fase 5 nesse caso.\n- Reescrita de texto, troca de link ou rumor sem fonte.\nOmita da tabela todo concurso que não se enquadre. Se nenhum se enquadrar, devolva só o cabeçalho.\n\nREGRAS\n- Toda linha precisa de um link em fonte que confirme o fato.\n- Não invente datas, vagas ou prazos.\n- situacao: frase curta e factual, até 180 caracteres.\n- inscricoes_fim: último dia das inscrições do edital mais recente, no formato dd/mm/aaaa. Obrigatório quando a fase for 5; vazio se não houver edital.\n- Mantenha a coluna id exatamente como recebida.\n- Responda SOMENTE com uma tabela CSV, dentro de um bloco de código, com este cabeçalho exato:\nid,tipo,fase,situacao,inscricoes,inscricoes_fim,link,fonte,data_do_fato,observacao\n- Aspas duplas em todos os campos e uma linha por concurso.\n\nCONCURSOS\n"+tp}
+ return "Você é o revisor do TermoConcursos, um site brasileiro que acompanha a fase de concursos públicos. Hoje é "+D+".\n\nPara cada concurso da tabela no final, pesquise em fontes oficiais (site do órgão, site da banca, Diário Oficial) se há FATO NOVO ou se o que está no site está ERRADO.\n\nFASES DO SITE\n1 Sem sinal · 2 Em estudo · 3 Autorizado · 4 Edital iminente (banca contratada, edital próximo) · 5 Edital publicado\n\nO QUE DEVOLVER (somente estes casos)\n- tipo \"fase\": o concurso mudou de fase por um fato que o site ainda não registra.\n- tipo \"inscricoes\": o período de inscrições foi aberto, prorrogado ou reaberto, ou o site informa um período errado.\n- tipo \"erro\": uma informação publicada no site está errada. Diga em observacao o que está errado.\n\nO QUE NÃO DEVOLVER\n- Notícia que repete o que já está na coluna situacao, mesmo com outras palavras ou em outro portal.\n- Fato anterior à data de ultima_atualizacao, salvo se o site estiver errado.\n- Edital com inscrições já encerradas que o site ainda não registra como publicado. Não sugira a fase 5 nesse caso.\n- Reescrita de texto, troca de link ou rumor sem fonte.\nOmita da tabela todo concurso que não se enquadre. Se nenhum se enquadrar, devolva só o cabeçalho.\n\nREGRAS\n- Toda linha precisa, na coluna fonte, do endereço completo (https://...) que confirme o fato, sem colchetes nem numeração. Sem esse endereço, omita a linha.\n- Não invente datas, vagas ou prazos.\n- situacao: frase curta e factual, até 180 caracteres.\n- inscricoes_fim: último dia das inscrições do edital mais recente, no formato dd/mm/aaaa. Obrigatório quando a fase for 5; vazio se não houver edital.\n- Mantenha a coluna id exatamente como recebida.\n- Responda SOMENTE com uma tabela CSV, dentro de um bloco de código, com este cabeçalho exato:\nid,tipo,fase,situacao,inscricoes,inscricoes_fim,link,fonte,data_do_fato,observacao\n- Aspas duplas em todos os campos e uma linha por concurso.\n\nCONCURSOS\n"+tp}
 function csvLer(txt){
  let t=String(txt||"").replace(/^\uFEFF/,"");
  const m=t.match(/```[a-z]*\s*([\s\S]*?)```/i);if(m)t=m[1];
@@ -626,6 +626,11 @@ const iaData=v=>{const m=String(v||"").match(/(\d{2})\/(\d{2})\/(\d{4})/);return
 // sugestões que você já recusou (neste navegador) não voltam
 const iaAss=p=>[p.c.id,p.ch.fase||"",iaChave(p.ch.inscricoes),p.ch.fase||p.ch.inscricoes?"":iaChave(p.ch.motivo||p.ch.link_oficial)].join("|");
 const iaIgnorados=()=>{try{return JSON.parse(localStorage.getItem("tc_ia_ignorados")||"[]")}catch(e){return[]}};
+const iaUrl=v=>(String(v||"").match(/https?:\/\/[^\s"'<>()\[\]]+/i)||[""])[0].replace(/[.,;]+$/,"");
+// mesmo período escrito de outra forma não é mudança
+const iaPeriodo=v=>(String(v||"").match(/\d{1,2}\/\d{1,2}/g)||[]).map(d=>d.split("/").map(Number).join("/")).join("-")+"|"+((String(v||"").match(/20\d\d/g)||[]).pop()||"");
+// mesma situação com outras palavras, sem número novo, não é mudança
+const iaRepete=(novo,atual)=>{const w=v=>norm(v).normalize("NFD").replace(/[\u0300-\u036f]/g,"").match(/[a-z]{4,}|\d+/g)||[];const a=new Set(w(atual)),n=w(novo);return n.length>0&&n.every(x=>!/^\d/.test(x)||a.has(x))&&n.filter(x=>a.has(x)).length/n.length>=0.7};
 function iaPreparar(){
  const n=Math.ceil(IA.lista.length/LOTE)||1,l=iaLoteAtual();
  $("iaT").textContent=IA.modo=="tri"?"Enquadrar com a IA":(IA.modo=="ficha"?"Completar fichas com a IA":"Revisar publicados com a IA");
@@ -643,18 +648,18 @@ function iaConferir(){
  if(IA.modo=="pub"&&!rows.length&&/(^|\n|`)\s*"?id"?\s*[,;]\s*"?tipo/i.test($("iaResp").value))return flash($("mIA"),"Nenhuma mudança encontrada neste lote.",true);
  if(!rows.length||!("id" in rows[0]))return flash($("mIA"),"Não encontrei a coluna id. Peça ao Meta para responder só com a tabela CSV, no formato pedido.");
  const base=IA.modo=="tri"?FILA:TODOS,lote=new Set(iaLoteAtual().map(c=>String(c.id)));
- const props=[];let desc=0,mant=0,enc=0,rep=0;
+ const props=[];let desc=0,mant=0,enc=0,rep=0,inc=0;
  rows.forEach(r=>{
   const id=String(r.id||"").replace(/^['"]+|['"]+$/g,"").trim(),c=lote.has(id)&&base.find(x=>String(x.id)==id);
   if(!c){desc++;return}
-  const p={c,ch:{},obs:r.observacao||"",fonte:/^https?:\/\//i.test(r.fonte||"")?r.fonte:"",avisos:[],travado:false,rest:[]};
+  const p={c,ch:{},obs:r.observacao||"",fonte:iaUrl(r.fonte)||iaUrl(r.link),avisos:[],travado:false,rest:[]};
   const set=(k,v)=>{if(v&&String(v)!=String(c[k]==null?"":c[k]))p.ch[k]=v};
   if(IA.modo=="tri"){
    set("orgao",r.orgao);
    const uf=String(r.uf||"").toUpperCase();if(uf&&(uf=="FEDERAL"||UFS.indexOf(uf)>=0)&&uf!=c.abrangencia)p.ch.abrangencia=uf;
    const ca=norm(r.carreira||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"");if(CARR_OK.indexOf(ca)>=0&&ca!=c.carreira)p.ch.carreira=ca;
    set("motivo",r.situacao);set("inscricoes",r.inscricoes);
-   if(r.link){if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
+   if(r.link){r.link=iaUrl(r.link)||r.link;if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
    if(!Object.keys(p.ch).length){mant++;return}
    p.rest=problemas(Object.assign({},c,p.ch))}
   else if(IA.modo=="ficha"){
@@ -662,7 +667,7 @@ function iaConferir(){
    t("cargos",r.cargos,160);t("remuneracao",r.remuneracao,40);t("vagas",r.vagas,80);t("banca",r.banca,60);t("requisitos",r.requisitos,160);t("previsao_meses",r.previsao_meses,60);t("motivo",r.situacao,180);
    if((c.fase|0)==5)t("inscricoes",r.inscricoes,80);
    const o=norm(r.remuneracao_origem||"");if(o=="edital"||o=="ultimo_edital"||o=="carreira")set("remuneracao_origem",o);
-   if(r.link){if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
+   if(r.link){r.link=iaUrl(r.link)||r.link;if(/^https:\/\//i.test(r.link))set("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
    const remFinal=p.ch.remuneracao||c.remuneracao,oriFinal=p.ch.remuneracao_origem||c.remuneracao_origem;
    if(!remFinal)delete p.ch.remuneracao_origem;
    else if(!oriFinal){p.travado=true;p.avisos.push("Remuneração sem origem (edital, último edital ou carreira). Não dá para aplicar.")}
@@ -674,14 +679,17 @@ function iaConferir(){
    if(mf)p.ch.fase=f;
    const novo=(k,v)=>{if(iaChave(v)&&iaChave(v)!=iaChave(c[k]))p.ch[k]=String(v).trim()};
    novo("inscricoes",r.inscricoes);
+   if("inscricoes" in p.ch&&iaPeriodo(c.inscricoes)!="|"&&iaPeriodo(p.ch.inscricoes)==iaPeriodo(c.inscricoes))delete p.ch.inscricoes;
    if(!mf&&!("inscricoes" in p.ch)&&!tipo.startsWith("erro")){mant++;return}
    novo("motivo",r.situacao);
-   if(r.link){if(/^https:\/\//i.test(r.link))novo("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
+   if(!mf&&!("inscricoes" in p.ch)&&(!p.ch.motivo||iaRepete(p.ch.motivo,c.motivo))){mant++;return}
+   if(r.link){r.link=iaUrl(r.link)||r.link;if(/^https:\/\//i.test(r.link))novo("link_oficial",r.link);else p.avisos.push("Link sem https ignorado.")}
    if(!Object.keys(p.ch).length){mant++;return}
    p.ass=iaAss(p);if(iaIgnorados().includes(p.ass)){rep++;return}
    if(mf&&f==5&&!fim)p.avisos.push("Data final das inscrições não informada: confira na fonte.");
    if(!p.fonte){p.travado=true;p.avisos.push("Sem fonte (link) para confirmar. Não dá para aplicar.")}
    if(p.ch.motivo&&p.ch.motivo.length>180){p.travado=true;p.avisos.push("Situação com mais de 180 caracteres.")}}
+  if(p.travado){inc++;return}
   props.push(p)});
  IA.props=props;
  $("iaList").innerHTML=props.map((p,i)=>{const c=p.c;
@@ -690,7 +698,7 @@ function iaConferir(){
   const ok=IA.modo=="tri"&&!p.rest.length;
   return `<div class="card it ${ok?"pr":""}"><label style="display:flex;gap:10px;align-items:flex-start;color:var(--ink);margin:0"><input type="checkbox" data-i="${i}" ${p.travado?"disabled":((IA.modo=="tri"&&ok)||IA.modo=="ficha"?"checked":"")} style="width:auto;min-height:0;margin-top:5px"><span><b>${esc(c.orgao)}</b>${d}${p.fonte?`<div class="sub">Fonte: <a href="${esc(p.fonte)}" target="_blank" rel="noopener" style="color:var(--ok)">abrir</a></div>`:""}${p.obs?`<div class="sub">Obs.: ${esc(p.obs)}</div>`:""}${p.avisos.map(a=>`<div class="pb">${esc(a)}</div>`).join("")}${p.rest.length?`<div class="pb">Ainda precisa de ajuste: ${esc(p.rest.join("; "))}</div>`:""}</span></label></div>`}).join("");
  $("iaAplica").classList.toggle("hide",!props.length);
- flash($("mIA"),rows.length+" linha(s) lida(s): "+props.length+" com sugestão, "+mant+" sem mudança"+(enc?", "+enc+" com inscrições encerradas (descartada(s))":"")+(rep?", "+rep+" já recusada(s)":"")+(desc?", "+desc+" fora deste lote (ignorada(s))":"")+"."+(props.length?(IA.modo=="pub"?" Nada vem marcado: confira cada mudança e a fonte.":(IA.modo=="ficha"?" Os marcados têm fonte: confira cada ficha antes de aplicar.":" Os marcados estão no padrão do site.")):""),true)}
+ flash($("mIA"),rows.length+" linha(s) lida(s): "+props.length+" com sugestão, "+mant+" sem mudança"+(enc?", "+enc+" com inscrições encerradas (descartada(s))":"")+(rep?", "+rep+" já recusada(s)":"")+(desc?", "+desc+" fora deste lote (ignorada(s))":"")+(inc?", "+inc+" incompleta(s) (descartada(s))":"")+"."+(props.length?(IA.modo=="pub"?" Nada vem marcado: confira cada mudança e a fonte.":(IA.modo=="ficha"?" Os marcados têm fonte: confira cada ficha antes de aplicar.":" Os marcados estão no padrão do site.")):""),true)}
 async function iaAplicar(){
  const sel=[...$("iaList").querySelectorAll("input:checked")].map(x=>IA.props[+x.dataset.i]);
  if(!sel.length)return flash($("mIA"),"Nada selecionado.");
